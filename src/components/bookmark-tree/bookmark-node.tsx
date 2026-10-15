@@ -32,7 +32,6 @@ interface BookmarkNodeProps {
 function BookmarkNode({ bookmark, depth }: BookmarkNodeProps) {
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-  const startEditing = useBookmarkStore((state) => state.startEditing);
   const removeBookmark = useBookmarkStore((state) => state.removeBookmark);
   const startDragging = useBookmarkStore((state) => state.startDragging);
   const stopDragging = useBookmarkStore((state) => state.stopDragging);
@@ -67,6 +66,8 @@ function BookmarkNode({ bookmark, depth }: BookmarkNodeProps) {
     editUrl,
     setEditUrl,
     titleInputRef,
+    urlInputRef,
+    startEditingField,
     handleSave,
     handleCancel,
     handleKeyDown,
@@ -137,6 +138,7 @@ function BookmarkNode({ bookmark, depth }: BookmarkNodeProps) {
               className="h-7 flex-1 rounded-md border bg-card px-2 text-xs outline-none focus:border-primary"
             />
             <input
+              ref={urlInputRef}
               value={editUrl}
               onChange={(e) => setEditUrl(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -165,13 +167,13 @@ function BookmarkNode({ bookmark, depth }: BookmarkNodeProps) {
         ) : (
           <div className="flex flex-1 items-center gap-2 text-left min-w-0">
             <button
-              onClick={() => startEditing(bookmark.id)}
+              onClick={() => startEditingField('title')}
               className="truncate max-w-56 cursor-pointer hover:underline"
             >
               {bookmark.title}
             </button>
             <button
-              onClick={() => startEditing(bookmark.id)}
+              onClick={() => startEditingField('url')}
               className="truncate max-w-80 text-xs text-muted-foreground cursor-pointer hover:underline"
             >
               {bookmark.url}

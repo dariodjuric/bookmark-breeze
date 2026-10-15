@@ -16,6 +16,7 @@ export function useInlineEdit({
   const isEditing = useBookmarkStore(
     (state) => state.editingId === bookmarkOrFolder.id
   );
+  const startEditing = useBookmarkStore((state) => state.startEditing);
   const saveEdit = useBookmarkStore((state) => state.saveEdit);
   const cancelEditing = useBookmarkStore((state) => state.cancelEditing);
 
@@ -24,6 +25,9 @@ export function useInlineEdit({
     isBookmark(bookmarkOrFolder) ? bookmarkOrFolder.url : ''
   );
   const titleInputRef = useRef<HTMLInputElement>(null);
+  const urlInputRef = useRef<HTMLInputElement>(null);
+  // The input to focus when edit mode starts. It goes back to the title after use.
+  const focusFieldRef = useRef<'title' | 'url'>('title');
   const [prevIsEditing, setPrevIsEditing] = useState(false);
 
   // Reset values when entering edit mode (set-state-during-render pattern)
@@ -39,15 +43,28 @@ export function useInlineEdit({
   useEffect(() => {
     if (isEditing) {
       const timer = setTimeout(() => {
-        if (titleInputRef.current) {
-          titleInputRef.current.focus();
-          const len = titleInputRef.current.value.length;
-          titleInputRef.current.setSelectionRange(len, len);
+        const input =
+          focusFieldRef.current === 'url'
+            ? urlInputRef.current
+            : titleInputRef.current;
+        focusFieldRef.current = 'title';
+        if (input) {
+          input.focus();
+          const len = input.value.length;
+          input.setSelectionRange(len, len);
         }
       }, 0);
       return () => clearTimeout(timer);
     }
   }, [isEditing]);
+
+  const startEditingField = useCallback(
+    (field: 'title' | 'url') => {
+      focusFieldRef.current = field;
+      startEditing(bookmarkOrFolder.id);
+    },
+    [bookmarkOrFolder.id, startEditing]
+  );
 
   const handleSave = useCallback(() => {
     if (isRoot) {
@@ -83,6 +100,8 @@ export function useInlineEdit({
     editUrl,
     setEditUrl,
     titleInputRef,
+    urlInputRef,
+    startEditingField,
     handleSave,
     handleCancel,
     handleKeyDown,
