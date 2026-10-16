@@ -43,16 +43,15 @@ export function useInlineEdit({
   useEffect(() => {
     if (isEditing) {
       const timer = setTimeout(() => {
-        const input =
-          focusFieldRef.current === 'url'
-            ? urlInputRef.current
-            : titleInputRef.current;
+        const inputRefs = { title: titleInputRef, url: urlInputRef };
+        const input = inputRefs[focusFieldRef.current].current;
         focusFieldRef.current = 'title';
-        if (input) {
-          input.focus();
-          const len = input.value.length;
-          input.setSelectionRange(len, len);
+        if (!input) {
+          return;
         }
+        input.focus();
+        const len = input.value.length;
+        input.setSelectionRange(len, len);
       }, 0);
       return () => clearTimeout(timer);
     }
