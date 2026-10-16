@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "zip": "rm -rf dist && pnpm build && cd dist && zip -r ../package.zip ."
+    "zip": "rm -rf dist package.zip && pnpm build && cd dist && zip -r ../package.zip ."
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.15",
