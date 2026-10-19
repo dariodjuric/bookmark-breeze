@@ -8,13 +8,16 @@ import {
 } from '@/components/ui/tooltip';
 import { useBookmarkKeyboardShortcuts } from '@/hooks/use-bookmark-keyboard-shortcuts';
 import { useBookmarkSync } from '@/hooks/use-bookmark-sync';
+import { countBrokenBookmarks, filterBrokenTree } from '@/lib/link-checker';
 import { useBookmarkStore } from '@/stores/bookmark-store';
+import { useScanStore } from '@/stores/scan-store';
 import type { BookmarkOrFolder } from '@/types/bookmark';
 import { isBookmark, isFolder } from '@/types/bookmark';
 import {
   Bookmark,
   ChevronsDownUp,
   ChevronsUpDown,
+  ListFilter,
   Loader2,
   Search,
   X,
@@ -34,6 +37,9 @@ export default function MainPage() {
   const openPage = useBookmarkStore((state) => state.openPage);
   const allExpanded = useBookmarkStore((state) => state.allExpanded);
   const toggleExpandAll = useBookmarkStore((state) => state.toggleExpandAll);
+  const isReviewing = useScanStore((s) => s.isReviewing);
+  const brokenIds = useScanStore((s) => s.brokenIds);
+  const stopReview = useScanStore((s) => s.stopReview);
 
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -45,12 +51,20 @@ export default function MainPage() {
   }, [search]);
 
   const filteredTree = useMemo(() => {
+    const tree = isReviewing
+      ? filterBrokenTree(bookmarksOrFolders, brokenIds)
+      : bookmarksOrFolders;
     const query = debouncedSearch.trim().toLowerCase();
     if (!query) {
-      return bookmarksOrFolders;
+      return tree;
     }
-    return filterTree(bookmarksOrFolders, query);
-  }, [bookmarksOrFolders, debouncedSearch]);
+    return filterTree(tree, query);
+  }, [bookmarksOrFolders, debouncedSearch, isReviewing, brokenIds]);
+
+  const shownBrokenCount = useMemo(
+    () => (isReviewing ? countBrokenBookmarks(filteredTree, brokenIds) : 0),
+    [isReviewing, filteredTree, brokenIds]
+  );
 
   useEffect(() => {
     openPage();
@@ -134,11 +148,41 @@ export default function MainPage() {
           </div>
         </CardHeader>
         <Separator />
+        {isReviewing && (
+          <div className="flex items-center gap-2 bg-muted/50 px-4 py-1.5 text-xs text-muted-foreground">
+            <ListFilter className="h-3.5 w-3.5 shrink-0" />
+            <span className="flex-1">
+              Showing{' '}
+              <span className="font-semibold text-foreground">
+                {shownBrokenCount}
+              </span>{' '}
+              {shownBrokenCount === 1 ? 'link that needs' : 'links that need'}{' '}
+              review
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-6 px-2 text-xs"
+              onClick={stopReview}
+            >
+              Show all
+            </Button>
+          </div>
+        )}
         <CardContent className="p-2">
           {bookmarksOrFolders.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-3 text-muted-foreground">
               <p>No bookmarks yet</p>
               <p className="text-sm">Add a bookmark or folder to get started</p>
+            </div>
+          ) : isReviewing &&
+            filteredTree.length === 0 &&
+            !debouncedSearch.trim() ? (
+            <div className="flex flex-col items-center justify-center gap-3 py-6 text-muted-foreground">
+              <p className="text-sm">All links are reviewed</p>
+              <Button variant="outline" size="sm" onClick={stopReview}>
+                Show all bookmarks
+              </Button>
             </div>
           ) : filteredTree.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-3 text-muted-foreground">

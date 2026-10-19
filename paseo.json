@@ -1,0 +1,7 @@
+{
+  "scripts": {
+    "dev": {
+      "command": "pnpm run dev"
+    }
+  }
+}

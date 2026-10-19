@@ -9,6 +9,7 @@ import { isRootFolder } from '@/lib/chrome-bookmarks';
 import { getDepthPadding } from '@/lib/depth-calculation';
 import { cn } from '@/lib/tailwind';
 import { useBookmarkStore } from '@/stores/bookmark-store';
+import { useScanStore } from '@/stores/scan-store';
 import type { Folder } from '@/types/bookmark';
 import { isFolder } from '@/types/bookmark';
 import {
@@ -39,12 +40,23 @@ function FolderNode({ folder, depth }: FolderNodeProps) {
   const expandCollapseVersion = useBookmarkStore(
     (state) => state.expandCollapseVersion
   );
-  const [isExpanded, setExpanded] = useState(allExpanded);
+  const isReviewing = useScanStore((s) => s.isReviewing);
+  const [isExpanded, setExpanded] = useState(allExpanded || isReviewing);
   const [lastVersion, setLastVersion] = useState(expandCollapseVersion);
+  const [wasReviewing, setWasReviewing] = useState(isReviewing);
 
   if (expandCollapseVersion !== lastVersion) {
     setLastVersion(expandCollapseVersion);
     setExpanded(allExpanded);
+  }
+
+  // Open the folder when the review starts, so that the broken links in it
+  // are visible.
+  if (isReviewing !== wasReviewing) {
+    setWasReviewing(isReviewing);
+    if (isReviewing) {
+      setExpanded(true);
+    }
   }
 
   const [isAddFolderOpen, setAddFolderOpen] = useState(false);

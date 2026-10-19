@@ -12,12 +12,17 @@ interface ScanState {
   scanProgress: number;
   scanTotal: number;
   permissionDenied: boolean;
+  // True when the tree shows only the broken links.
+  isReviewing: boolean;
 }
 
 interface ScanActions {
   startScan: (bookmarksOrFolders: BookmarkOrFolder[]) => Promise<void>;
   cancelScan: () => void;
   clearResults: () => void;
+  startReview: () => void;
+  stopReview: () => void;
+  dismissBroken: (bookmarkId: string) => void;
 }
 
 type ScanStore = ScanState & ScanActions;
@@ -42,6 +47,7 @@ export const useScanStore = create<ScanStore>((set, get) => ({
   scanProgress: 0,
   scanTotal: 0,
   permissionDenied: false,
+  isReviewing: false,
 
   startScan: async (bookmarksOrFolders) => {
     // Cancel any in-flight scan before starting a new one.
@@ -71,6 +77,7 @@ export const useScanStore = create<ScanStore>((set, get) => ({
       scanProgress: 0,
       scanTotal: bookmarks.length,
       permissionDenied: false,
+      isReviewing: false,
     });
 
     await scanBookmarks(bookmarks, {
@@ -107,6 +114,25 @@ export const useScanStore = create<ScanStore>((set, get) => ({
       scanProgress: 0,
       scanTotal: 0,
       permissionDenied: false,
+      isReviewing: false,
     });
+  },
+
+  startReview: () => {
+    set({ isReviewing: true });
+  },
+
+  stopReview: () => {
+    set({ isReviewing: false });
+  },
+
+  dismissBroken: (bookmarkId) => {
+    const { brokenIds } = get();
+    if (!brokenIds.has(bookmarkId)) {
+      return;
+    }
+    const next = new Set(brokenIds);
+    next.delete(bookmarkId);
+    set({ brokenIds: next });
   },
 }));

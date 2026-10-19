@@ -1,4 +1,5 @@
 import { useBookmarkStore } from '@/stores/bookmark-store';
+import { useScanStore } from '@/stores/scan-store';
 import type { BookmarkOrFolder } from '@/types/bookmark';
 import { isBookmark } from '@/types/bookmark';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -19,6 +20,7 @@ export function useInlineEdit({
   const startEditing = useBookmarkStore((state) => state.startEditing);
   const saveEdit = useBookmarkStore((state) => state.saveEdit);
   const cancelEditing = useBookmarkStore((state) => state.cancelEditing);
+  const dismissBroken = useScanStore((s) => s.dismissBroken);
 
   const [editTitle, setEditTitle] = useState(bookmarkOrFolder.title);
   const [editUrl, setEditUrl] = useState(
@@ -69,11 +71,15 @@ export function useInlineEdit({
     if (isRoot) {
       return;
     }
+    // A new URL can fix a broken link, so remove the "needs review" flag.
+    if (isBookmark(bookmarkOrFolder) && editUrl !== bookmarkOrFolder.url) {
+      dismissBroken(bookmarkOrFolder.id);
+    }
     saveEdit(bookmarkOrFolder.id, {
       title: editTitle,
       url: isBookmark(bookmarkOrFolder) ? editUrl : undefined,
     });
-  }, [bookmarkOrFolder, editTitle, editUrl, isRoot, saveEdit]);
+  }, [bookmarkOrFolder, editTitle, editUrl, isRoot, saveEdit, dismissBroken]);
 
   const handleCancel = useCallback(() => {
     cancelEditing();
