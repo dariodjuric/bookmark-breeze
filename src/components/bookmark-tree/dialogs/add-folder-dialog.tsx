@@ -41,7 +41,7 @@ export default function AddFolderDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent key={String(open)} className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>New Folder</DialogTitle>
+          <DialogTitle>New folder</DialogTitle>
         </DialogHeader>
         <div className="py-4">
           <Input

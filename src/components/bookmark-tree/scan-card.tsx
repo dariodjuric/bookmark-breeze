@@ -39,7 +39,7 @@ export default function ScanCard() {
     <Card className="gap-0 py-0">
       <CardHeader className="flex flex-row items-center gap-2 px-4 py-3">
         <Link2Off className="h-4 w-4 text-primary" />
-        <CardTitle className="font-display text-base">Broken Links</CardTitle>
+        <CardTitle className="font-display text-base">Broken links</CardTitle>
       </CardHeader>
       <Separator />
       <CardContent className="py-4">
@@ -88,7 +88,7 @@ export default function ScanCard() {
           onClick={() => startScan(bookmarksOrFolders)}
         >
           <Link2Off className="h-4 w-4" />
-          Scan for Broken Links
+          Scan for broken links
         </Button>
       </>
     );
@@ -157,7 +157,7 @@ function DoneContent({
         </p>
         <Button className="w-full" variant="outline" onClick={onScanAgain}>
           <Link2Off className="h-4 w-4" />
-          Scan Again
+          Scan again
         </Button>
       </>
     );
@@ -173,12 +173,12 @@ function DoneContent({
       </p>
       {isReviewing ? (
         <Button className="w-full" variant="outline" onClick={onStopReview}>
-          Show All Bookmarks
+          Show all bookmarks
         </Button>
       ) : (
         <Button className="w-full" onClick={onReview}>
           <ListFilter className="h-4 w-4" />
-          Review Links
+          Review links
         </Button>
       )}
       <Button
@@ -188,7 +188,7 @@ function DoneContent({
         onClick={onScanAgain}
       >
         <RotateCw className="h-3.5 w-3.5" />
-        Scan Again
+        Scan again
       </Button>
     </>
   );

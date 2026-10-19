@@ -49,7 +49,7 @@ export default function DeleteDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            Delete {isFolderItem ? 'Folder' : 'Bookmark'}?
+            Delete {isFolderItem ? 'folder' : 'bookmark'}?
           </DialogTitle>
           <DialogDescription>{getDescription()}</DialogDescription>
         </DialogHeader>
