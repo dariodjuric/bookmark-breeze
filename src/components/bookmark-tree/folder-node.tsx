@@ -1,5 +1,11 @@
 import { Button } from '@/components/ui/button';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -13,12 +19,12 @@ import { useReviewStore } from '@/stores/review-store';
 import type { Folder } from '@/types/bookmark';
 import { isFolder } from '@/types/bookmark';
 import {
-  ArrowUpDown,
+  ArrowDownAZ,
+  Bookmark as BookmarkIcon,
   Check,
   ChevronDown,
   ChevronRight,
   Folder as FolderIcon,
-  FolderPlus,
   MoveRight,
   Plus,
   Trash2,
@@ -221,7 +227,8 @@ function FolderNode({ folder, depth }: FolderNodeProps) {
         )}
 
         {!isEditing && (
-          <div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
+          // Keep the actions visible while a menu or a popover is open.
+          <div className="ml-auto flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -233,43 +240,50 @@ function FolderNode({ folder, depth }: FolderNodeProps) {
                     sortFolderContents(folder.id);
                   }}
                 >
-                  <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
+                  <ArrowDownAZ className="h-3 w-3 text-muted-foreground" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Sort by name</TooltipContent>
             </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setAddFolderOpen(true);
-                  }}
+            <DropdownMenu modal={false}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Plus className="h-3 w-3 text-muted-foreground" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Add</TooltipContent>
+              </Tooltip>
+              {/* Do not move the focus back to the button, because the
+                  dialog that opens must keep the focus. */}
+              <DropdownMenuContent
+                align="end"
+                className="w-auto"
+                onCloseAutoFocus={(e) => e.preventDefault()}
+              >
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onSelect={() => setAddBookmarkOpen(true)}
                 >
-                  <FolderPlus className="h-3 w-3 text-muted-foreground" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Add folder</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setAddBookmarkOpen(true);
-                  }}
+                  <BookmarkIcon className="text-muted-foreground" />
+                  Add bookmark
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer"
+                  onSelect={() => setAddFolderOpen(true)}
                 >
-                  <Plus className="h-3 w-3 text-muted-foreground" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Add bookmark</TooltipContent>
-            </Tooltip>
+                  <FolderIcon className="text-muted-foreground" />
+                  Add folder
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             {!isRoot && (
               <>
                 <MoveToFolderDropdown item={folder}>
@@ -287,7 +301,7 @@ function FolderNode({ folder, depth }: FolderNodeProps) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6"
+                      className="ml-2 h-6 w-6"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (confirmDeletions) {

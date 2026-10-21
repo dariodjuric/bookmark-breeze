@@ -228,7 +228,8 @@ function BookmarkNode({ bookmark, depth }: BookmarkNodeProps) {
         )}
 
         {!isEditing && (
-          <div className="ml-auto flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100">
+          // Keep the actions visible while the move popover is open.
+          <div className="ml-auto flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button variant="ghost" size="icon" className="h-6 w-6" asChild>
@@ -258,7 +259,7 @@ function BookmarkNode({ bookmark, depth }: BookmarkNodeProps) {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-6 w-6"
+                  className="ml-2 h-6 w-6"
                   onClick={(e) => {
                     e.stopPropagation();
                     if (confirmDeletions) {
