@@ -20,11 +20,13 @@ import {
   Folder as FolderIcon,
   FolderPlus,
   MoveRight,
+  Plus,
   Trash2,
   X,
 } from 'lucide-react';
 import { memo, useState } from 'react';
 import BookmarkNode from './bookmark-node';
+import AddBookmarkDialog from './dialogs/add-bookmark-dialog';
 import AddFolderDialog from './dialogs/add-folder-dialog';
 import DeleteDialog from './dialogs/delete-dialog';
 import DropLine from './drop-line';
@@ -60,6 +62,7 @@ function FolderNode({ folder, depth }: FolderNodeProps) {
   }
 
   const [isAddFolderOpen, setAddFolderOpen] = useState(false);
+  const [isAddBookmarkOpen, setAddBookmarkOpen] = useState(false);
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   const dropPosition = useBookmarkStore((state) =>
@@ -76,6 +79,7 @@ function FolderNode({ folder, depth }: FolderNodeProps) {
   const startEditing = useBookmarkStore((state) => state.startEditing);
   const removeBookmark = useBookmarkStore((state) => state.removeBookmark);
   const addFolder = useBookmarkStore((state) => state.addFolder);
+  const addBookmark = useBookmarkStore((state) => state.addBookmark);
   const sortFolderContents = useBookmarkStore(
     (state) => state.sortFolderContents
   );
@@ -250,6 +254,22 @@ function FolderNode({ folder, depth }: FolderNodeProps) {
               </TooltipTrigger>
               <TooltipContent>Add folder</TooltipContent>
             </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setAddBookmarkOpen(true);
+                  }}
+                >
+                  <Plus className="h-3 w-3 text-muted-foreground" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Add bookmark</TooltipContent>
+            </Tooltip>
             {!isRoot && (
               <>
                 <MoveToFolderDropdown item={folder}>
@@ -304,6 +324,12 @@ function FolderNode({ folder, depth }: FolderNodeProps) {
         open={isAddFolderOpen}
         onOpenChange={setAddFolderOpen}
         onSubmit={(folderName) => addFolder(folder.id, folderName)}
+      />
+
+      <AddBookmarkDialog
+        open={isAddBookmarkOpen}
+        onOpenChange={setAddBookmarkOpen}
+        onSubmit={(title, url) => addBookmark(folder.id, title, url)}
       />
 
       <DeleteDialog

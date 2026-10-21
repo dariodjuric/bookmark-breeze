@@ -52,6 +52,7 @@ interface BookmarkActions {
 
   // Bookmark CRUD
   addFolder: (parentId: string, folderName: string) => Promise<void>;
+  addBookmark: (parentId: string, title: string, url: string) => Promise<void>;
   saveEdit: (
     id: string,
     updates: { title?: string; url?: string }
@@ -188,6 +189,15 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
       await get().refreshBookmarks();
     } catch (err) {
       console.error('Failed to create folder:', err);
+    }
+  },
+
+  addBookmark: async (parentId, title, url) => {
+    try {
+      await createBookmark(parentId, title, url);
+      await get().refreshBookmarks();
+    } catch (err) {
+      console.error('Failed to create bookmark:', err);
     }
   },
 
