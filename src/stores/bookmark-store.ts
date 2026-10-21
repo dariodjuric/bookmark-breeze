@@ -57,6 +57,7 @@ interface BookmarkActions {
     updates: { title?: string; url?: string }
   ) => Promise<void>;
   removeBookmark: (id: string) => Promise<void>;
+  removeBookmarks: (ids: string[]) => Promise<void>;
   sortFolderContents: (folderId: string) => Promise<void>;
 
   // Editing
@@ -222,6 +223,28 @@ export const useBookmarkStore = create<BookmarkStore>((set, get) => ({
     } catch (err) {
       console.error('Failed to delete bookmark:', err);
     }
+  },
+
+  // Delete each bookmark, then refresh one time.
+  removeBookmarks: async (ids) => {
+    try {
+      const { bookmarksOrFolders } = get();
+      for (const id of ids) {
+        if (isRootFolder(id)) {
+          continue;
+        }
+        const bookmarkOrFolder = findBookmarkOrFolderById(
+          id,
+          bookmarksOrFolders
+        );
+        if (bookmarkOrFolder) {
+          await deleteBookmark(bookmarkOrFolder);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to delete bookmarks:', err);
+    }
+    await get().refreshBookmarks();
   },
 
   sortFolderContents: async (folderId) => {

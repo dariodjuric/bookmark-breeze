@@ -9,31 +9,38 @@ import {
 } from '@/components/ui/dialog';
 import { isFolder, type Bookmark, type Folder } from '@/types/bookmark';
 
-type DeleteDialogProps =
-  | {
-      bookmark: Bookmark;
-      folder?: never;
-      open: boolean;
-      onOpenChange: (open: boolean) => void;
-      onConfirm: () => void;
-    }
-  | {
-      bookmark?: never;
-      folder: Folder;
-      open: boolean;
-      onOpenChange: (open: boolean) => void;
-      onConfirm: () => void;
-    };
+type DeleteTarget =
+  | { bookmark: Bookmark; folder?: never; extraCopyCount?: never }
+  | { bookmark?: never; folder: Folder; extraCopyCount?: never }
+  // The number of extra copies of duplicate links. The originals stay.
+  | { bookmark?: never; folder?: never; extraCopyCount: number };
+
+type DeleteDialogProps = DeleteTarget & {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: () => void;
+};
 
 export default function DeleteDialog({
   folder,
+  extraCopyCount,
   open,
   onOpenChange,
   onConfirm,
 }: DeleteDialogProps) {
   const isFolderItem = !!folder;
 
+  const getTitle = () => {
+    if (extraCopyCount !== undefined) {
+      return `Delete ${extraCopyCount} ${extraCopyCount === 1 ? 'extra copy' : 'extra copies'}?`;
+    }
+    return `Delete ${isFolderItem ? 'folder' : 'bookmark'}?`;
+  };
+
   const getDescription = () => {
+    if (extraCopyCount !== undefined) {
+      return 'The original of each link stays. The extra copies will be permanently deleted.';
+    }
     if (!isFolderItem) {
       return 'This bookmark will be permanently deleted.';
     }
@@ -48,9 +55,7 @@ export default function DeleteDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            Delete {isFolderItem ? 'folder' : 'bookmark'}?
-          </DialogTitle>
+          <DialogTitle>{getTitle()}</DialogTitle>
           <DialogDescription>{getDescription()}</DialogDescription>
         </DialogHeader>
         <DialogFooter>

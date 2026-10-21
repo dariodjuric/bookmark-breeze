@@ -12,6 +12,7 @@ export function mapChromeBookmark(
       title: node.title,
       url: node.url,
       parentId: node.parentId ?? null,
+      dateAdded: node.dateAdded,
     } satisfies Bookmark;
   } else {
     // It's a folder

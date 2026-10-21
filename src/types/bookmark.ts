@@ -3,6 +3,8 @@ export interface Bookmark {
   title: string;
   url: string;
   parentId: string | null;
+  // Milliseconds since the epoch. Chrome does not give it for all bookmarks.
+  dateAdded?: number;
 }
 
 export interface Folder {

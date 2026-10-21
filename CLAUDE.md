@@ -8,6 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 pnpm dev      # Start Vite dev server with HMR
 pnpm build    # TypeScript check + Vite production build
 pnpm preview  # Preview production build
+pnpm test     # Run the unit tests with Vitest
 pnpm lint     # Run ESLint
 pnpm format   # Format code with Prettier
 ```

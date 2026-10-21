@@ -17,37 +17,6 @@ export function collectAllBookmarks(tree: BookmarkOrFolder[]): Bookmark[] {
   return result;
 }
 
-// Count only the broken IDs that are still in the tree. The user can delete
-// a bookmark after the scan, and then its ID stays in the scan results.
-export function countBrokenBookmarks(
-  tree: BookmarkOrFolder[],
-  brokenIds: Set<string>
-): number {
-  return collectAllBookmarks(tree).filter((b) => brokenIds.has(b.id)).length;
-}
-
-// Keep the broken bookmarks and the folders that contain them. Remove all
-// other nodes.
-export function filterBrokenTree(
-  tree: BookmarkOrFolder[],
-  brokenIds: Set<string>
-): BookmarkOrFolder[] {
-  const result: BookmarkOrFolder[] = [];
-  for (const node of tree) {
-    if (isBookmark(node)) {
-      if (brokenIds.has(node.id)) {
-        result.push(node);
-      }
-    } else if (isFolder(node)) {
-      const children = filterBrokenTree(node.children, brokenIds);
-      if (children.length > 0) {
-        result.push({ ...node, children });
-      }
-    }
-  }
-  return result;
-}
-
 function isCheckableUrl(url: string): boolean {
   try {
     const parsed = new URL(url);

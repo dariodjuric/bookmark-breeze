@@ -3,6 +3,7 @@ import {
   requestHostPermission,
   scanBookmarks,
 } from '@/lib/link-checker';
+import { useReviewStore } from '@/stores/review-store';
 import type { BookmarkOrFolder } from '@/types/bookmark';
 import { create } from 'zustand';
 
@@ -12,16 +13,12 @@ interface ScanState {
   scanProgress: number;
   scanTotal: number;
   permissionDenied: boolean;
-  // True when the tree shows only the broken links.
-  isReviewing: boolean;
 }
 
 interface ScanActions {
   startScan: (bookmarksOrFolders: BookmarkOrFolder[]) => Promise<void>;
   cancelScan: () => void;
   clearResults: () => void;
-  startReview: () => void;
-  stopReview: () => void;
   dismissBroken: (bookmarkId: string) => void;
 }
 
@@ -41,13 +38,20 @@ function releaseController(controller: AbortController) {
   }
 }
 
+// The old results are gone, so a review of broken links has nothing to show.
+function stopBrokenReview() {
+  const { reviewMode, stopReview } = useReviewStore.getState();
+  if (reviewMode === 'broken') {
+    stopReview();
+  }
+}
+
 export const useScanStore = create<ScanStore>((set, get) => ({
   scanStatus: 'idle',
   brokenIds: new Set<string>(),
   scanProgress: 0,
   scanTotal: 0,
   permissionDenied: false,
-  isReviewing: false,
 
   startScan: async (bookmarksOrFolders) => {
     // Cancel any in-flight scan before starting a new one.
@@ -77,8 +81,8 @@ export const useScanStore = create<ScanStore>((set, get) => ({
       scanProgress: 0,
       scanTotal: bookmarks.length,
       permissionDenied: false,
-      isReviewing: false,
     });
+    stopBrokenReview();
 
     await scanBookmarks(bookmarks, {
       onProgress: (checked, total) => {
@@ -114,16 +118,8 @@ export const useScanStore = create<ScanStore>((set, get) => ({
       scanProgress: 0,
       scanTotal: 0,
       permissionDenied: false,
-      isReviewing: false,
     });
-  },
-
-  startReview: () => {
-    set({ isReviewing: true });
-  },
-
-  stopReview: () => {
-    set({ isReviewing: false });
+    stopBrokenReview();
   },
 
   dismissBroken: (bookmarkId) => {

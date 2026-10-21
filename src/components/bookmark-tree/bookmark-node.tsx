@@ -6,12 +6,15 @@ import {
 } from '@/components/ui/tooltip';
 import { useInlineEdit } from '@/hooks/use-inline-edit';
 import { getDepthPadding } from '@/lib/depth-calculation';
+import { getDuplicates } from '@/lib/duplicate-finder';
 import { cn } from '@/lib/tailwind';
 import { useBookmarkStore } from '@/stores/bookmark-store';
+import { useReviewStore } from '@/stores/review-store';
 import { useScanStore } from '@/stores/scan-store';
 import type { Bookmark } from '@/types/bookmark';
 import {
   Check,
+  Copy,
   ExternalLink,
   Globe,
   Link2Off,
@@ -58,6 +61,16 @@ function BookmarkNode({ bookmark, depth }: BookmarkNodeProps) {
     (state) => state.settings.confirmDeletions
   );
   const isBroken = useScanStore((s) => s.brokenIds.has(bookmark.id));
+  const isReviewingDuplicates = useReviewStore(
+    (s) => s.reviewMode === 'duplicates'
+  );
+  // Set only when this bookmark is an extra copy of another bookmark.
+  const original = useBookmarkStore((state) =>
+    getDuplicates(state.bookmarksOrFolders).extraCopies.get(bookmark.id)
+  );
+  const isOriginal = useBookmarkStore((state) =>
+    getDuplicates(state.bookmarksOrFolders).originalIds.has(bookmark.id)
+  );
 
   const {
     isEditing,
@@ -184,6 +197,33 @@ function BookmarkNode({ bookmark, depth }: BookmarkNodeProps) {
                 Needs review
               </span>
             )}
+            {isReviewingDuplicates && original && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground shrink-0">
+                    <Copy className="h-3 w-3" />
+                    Duplicate
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  Original in {original.folderPath.join(' › ')}
+                </TooltipContent>
+              </Tooltip>
+            )}
+            {isReviewingDuplicates && isOriginal && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground shrink-0">
+                    Original
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {bookmark.dateAdded
+                    ? `Oldest copy, saved ${formatDate(bookmark.dateAdded)}. It stays when you delete the extra copies.`
+                    : 'This copy stays when you delete the extra copies.'}
+                </TooltipContent>
+              </Tooltip>
+            )}
           </div>
         )}
 
@@ -248,3 +288,11 @@ function BookmarkNode({ bookmark, depth }: BookmarkNodeProps) {
 }
 
 export default memo(BookmarkNode);
+
+function formatDate(timestamp: number): string {
+  return new Date(timestamp).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}

@@ -7,8 +7,9 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
-import { countBrokenBookmarks } from '@/lib/link-checker';
+import { countBookmarksByIds } from '@/lib/tree-filter';
 import { useBookmarkStore } from '@/stores/bookmark-store';
+import { useReviewStore } from '@/stores/review-store';
 import { useScanStore } from '@/stores/scan-store';
 import { Link2Off, ListFilter, RotateCw, X } from 'lucide-react';
 import { useMemo } from 'react';
@@ -22,14 +23,14 @@ export default function ScanCard() {
   const startScan = useScanStore((s) => s.startScan);
   const cancelScan = useScanStore((s) => s.cancelScan);
   const clearResults = useScanStore((s) => s.clearResults);
-  const isReviewing = useScanStore((s) => s.isReviewing);
-  const startReview = useScanStore((s) => s.startReview);
-  const stopReview = useScanStore((s) => s.stopReview);
+  const isReviewing = useReviewStore((s) => s.reviewMode === 'broken');
+  const startReview = useReviewStore((s) => s.startReview);
+  const stopReview = useReviewStore((s) => s.stopReview);
 
   const bookmarksOrFolders = useBookmarkStore((s) => s.bookmarksOrFolders);
 
   const brokenCount = useMemo(
-    () => countBrokenBookmarks(bookmarksOrFolders, brokenIds),
+    () => countBookmarksByIds(bookmarksOrFolders, brokenIds),
     [bookmarksOrFolders, brokenIds]
   );
 
@@ -57,7 +58,7 @@ export default function ScanCard() {
           <DoneContent
             brokenCount={brokenCount}
             isReviewing={isReviewing}
-            onReview={startReview}
+            onReview={() => startReview('broken')}
             onStopReview={stopReview}
             onScanAgain={handleScanAgain}
           />
