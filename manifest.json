@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bookmark Breeze: Bookmark Cleaner for Broken Links & Duplicates",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "Find broken (404) and duplicate bookmarks and remove them fast. Edit, move and add bookmarks in 1 click. No data collected.",
   "permissions": ["bookmarks", "storage"],
   "optional_host_permissions": ["<all_urls>"],
