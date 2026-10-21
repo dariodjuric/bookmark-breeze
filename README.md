@@ -44,6 +44,8 @@ Demo mode shows sample bookmarks from `src/demo/demo-bookmarks.ts`, not your rea
 
 Use a 1280x800 window, which is the size that the Chrome Web Store asks for.
 
+To take the store screenshots automatically, run `pnpm screenshots`. The script starts its own dev server on port 5199, opens demo mode in a headless browser and saves the images in `screenshots/`. You can keep `pnpm dev` running at the same time. Before the first run, download the browser with `pnpm exec playwright install --only-shell chromium`.
+
 ### Available Commands
 
 ```bash
@@ -51,6 +53,7 @@ pnpm dev      # Start Vite dev server with HMR
 pnpm build    # TypeScript check + Vite production build
 pnpm preview  # Preview production build
 pnpm lint     # Run ESLint
+pnpm screenshots  # Save Chrome Web Store screenshots in screenshots/
 pnpm format   # Format code with Prettier
 ```
 

@@ -9,6 +9,7 @@ pnpm dev      # Start Vite dev server with HMR
 pnpm build    # TypeScript check + Vite production build
 pnpm preview  # Preview production build
 pnpm test     # Run the unit tests with Vitest
+pnpm screenshots  # Save Chrome Web Store screenshots of demo mode in screenshots/
 pnpm lint     # Run ESLint
 pnpm format   # Format code with Prettier
 ```
