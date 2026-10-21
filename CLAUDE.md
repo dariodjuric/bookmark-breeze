@@ -48,6 +48,7 @@ Uses Tailwind CSS 4 with PostCSS. The `cn()` utility in `src/lib/utils.ts` combi
 - Path alias `@` maps to `./src`
 - Build output goes to `dist/` folder
 - Load unpacked extension from `dist/` in Chrome for testing
+- Demo mode: open `http://localhost:5173/?demo` with the dev server running. `src/demo/fake-chrome.ts` replaces the Chrome APIs with in-memory fakes that hold the sample data from `src/demo/demo-bookmarks.ts`. Use it for screenshots.
 
 ## Code Style
 

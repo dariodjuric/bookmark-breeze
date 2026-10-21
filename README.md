@@ -33,6 +33,17 @@ For development with hot reload:
 2. Load the `dist/` folder as an unpacked extension
 3. Changes will automatically rebuild
 
+### Demo data for screenshots
+
+To take screenshots for the Chrome Web Store, use demo mode:
+
+1. Run `pnpm dev`
+2. Open `http://localhost:5173/?demo` in a usual browser tab
+
+Demo mode shows sample bookmarks from `src/demo/demo-bookmarks.ts`, not your real bookmarks. The data has duplicates and links that the broken link scan finds. Changes stay in memory and go away when you reload the page. Demo mode is only in the dev server. The production build does not include it.
+
+Use a 1280x800 window, which is the size that the Chrome Web Store asks for.
+
 ### Available Commands
 
 ```bash
