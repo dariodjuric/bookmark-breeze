@@ -1,4 +1,9 @@
 dist
 node_modules
-.next
+.output
+.nitro
+.tanstack
+.vercel
+.turbo
+routeTree.gen.ts
 pnpm-lock.yaml

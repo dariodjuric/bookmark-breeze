@@ -12,7 +12,7 @@ Thanks for your interest in contributing to Bookmark Breeze!
 ## Development Workflow
 
 1. Run `pnpm dev` to start the development server
-2. Load the extension in Chrome from the `dist/` folder
+2. Load the extension in Chrome from the `apps/extension/dist/` folder
 3. Make your changes
 4. Run `pnpm lint` to check for linting errors
 5. Run `pnpm format` to format your code
@@ -34,9 +34,9 @@ Thanks for your interest in contributing to Bookmark Breeze!
 To create a new release:
 
 1. Ensure you're on `main` with a clean working directory
-2. Run the release script: `./make-release.sh <major|minor|patch>`
+2. Run the release script: `pnpm release <major|minor|patch>`
 3. Push the commit and tag: `git push && git push --tags`
-4. Upload `package.zip` to the Chrome Web Store
+4. Upload `apps/extension/package.zip` to the Chrome Web Store
 
 ## License
 

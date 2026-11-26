@@ -2,6 +2,15 @@
 
 A Chrome extension bookmark manager built with React, Vite, and Tailwind CSS.
 
+## Repository
+
+This is a pnpm and Turborepo monorepo with two apps:
+
+- `apps/extension`: the Chrome extension.
+- `apps/web`: the website at https://bookmarkbreeze.amplify.hr, a TanStack Start site on Vercel.
+
+Run `pnpm install` one time at the root. The commands below run from the root.
+
 ## Development
 
 ### Prerequisites
@@ -25,12 +34,12 @@ pnpm dev
 2. Open Chrome and navigate to `chrome://extensions/`
 3. Enable "Developer mode" (toggle in top right)
 4. Click "Load unpacked"
-5. Select the `dist/` folder from this project
+5. Select the `apps/extension/dist/` folder from this project
 
 For development with hot reload:
 
 1. Run `pnpm dev` to start the dev server
-2. Load the `dist/` folder as an unpacked extension
+2. Load the `apps/extension/dist/` folder as an unpacked extension
 3. Changes will automatically rebuild
 
 ### Demo data for screenshots
@@ -40,38 +49,45 @@ To take screenshots for the Chrome Web Store, use demo mode:
 1. Run `pnpm dev`
 2. Open `http://localhost:5173/?demo` in a usual browser tab
 
-Demo mode shows sample bookmarks from `src/demo/demo-bookmarks.ts`, not your real bookmarks. The data has duplicates and links that the broken link scan finds. Changes stay in memory and go away when you reload the page. Demo mode is only in the dev server. The production build does not include it.
+Demo mode shows sample bookmarks from `apps/extension/src/demo/demo-bookmarks.ts`, not your real bookmarks. The data has duplicates and links that the broken link scan finds. Changes stay in memory and go away when you reload the page. Demo mode is only in the dev server. The production build does not include it.
 
 Use a 1280x800 window, which is the size that the Chrome Web Store asks for.
 
-To take the store screenshots automatically, run `pnpm screenshots`. The script starts its own dev server on port 5199, opens demo mode in a headless browser and saves the images in `screenshots/`. You can keep `pnpm dev` running at the same time. Before the first run, download the browser with `pnpm exec playwright install --only-shell chromium`.
+To take the store screenshots automatically, run `pnpm screenshots`. The script starts its own dev server on port 5199, opens demo mode in a headless browser and saves the images in `apps/extension/screenshots/`. You can keep `pnpm dev` running at the same time. Before the first run, download the browser with `pnpm --filter bookmark-breeze-extension exec playwright install --only-shell chromium`.
 
 ### Available Commands
 
 ```bash
-pnpm dev      # Start Vite dev server with HMR
-pnpm build    # TypeScript check + Vite production build
-pnpm preview  # Preview production build
-pnpm lint     # Run ESLint
-pnpm screenshots  # Save Chrome Web Store screenshots in screenshots/
-pnpm format   # Format code with Prettier
+pnpm dev          # Start the extension dev server with HMR
+pnpm dev:web      # Start the website dev server on port 3180
+pnpm build        # Build both apps with turbo
+pnpm build:extension  # Build only the extension
+pnpm test         # Run the unit tests
+pnpm typecheck    # Type check both apps
+pnpm lint         # ESLint for the extension, Prettier check for the website
+pnpm screenshots  # Save Chrome Web Store screenshots in apps/extension/screenshots/ (--scale=2 for 2x)
+pnpm format       # Format code with Prettier
 ```
+
+### Website
+
+Vercel deploys the website from the `bookmark-breeze-web` project, with the root directory set to `apps/web`. To deploy from your machine, run `vercel deploy --prod` at the repository root. The links and the support email address are in `apps/web/src/site.ts`. The carousel screenshots are WebP files in `apps/web/public/screenshots/`, at 640, 1280 and 2560 pixels wide. After `pnpm screenshots`, run `pnpm --filter bookmark-breeze-web screenshots` to make them again. It needs `cwebp` (`brew install webp`).
 
 ## Releasing
 
-Releases are handled by `make-release.sh`, which bumps the version, commits, tags, and builds the packaged zip.
+Releases are handled by `apps/extension/make-release.sh`, which bumps the version, commits, tags, and builds the packaged zip.
 
 1. Commit or stash all changes — the script aborts if the working directory is not clean.
 2. Run the script with the version bump type:
 
    ```bash
-   ./make-release.sh patch   # or minor, or major
+   pnpm release patch   # or minor, or major
    ```
 
    This will:
-   - Bump the version in `package.json` and `manifest.json`
+   - Bump the version in `apps/extension/package.json` and `apps/extension/manifest.json`
    - Commit the bump as `Release vX.Y.Z` and create a `vX.Y.Z` git tag
-   - Run `pnpm zip`, which builds the extension (`pnpm build`) and packages `dist/` into `package.zip`
+   - Run `pnpm zip`, which builds the extension (`pnpm build`) and packages `apps/extension/dist/` into `apps/extension/package.zip`
 
 3. Push the commit and tag:
 
@@ -79,7 +95,7 @@ Releases are handled by `make-release.sh`, which bumps the version, commits, tag
    git push && git push --tags
    ```
 
-4. Upload `package.zip` to the Chrome Web Store.
+4. Upload `apps/extension/package.zip` to the Chrome Web Store.
 
 You do not need to run `pnpm build` or `pnpm zip` yourself — `make-release.sh` runs the build as part of packaging.
 

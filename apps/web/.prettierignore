@@ -1,0 +1,3 @@
+# Search engine verification files. Their content must stay exactly as given.
+public/google*.html
+public/BingSiteAuth.xml

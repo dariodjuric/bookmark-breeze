@@ -1,0 +1,35 @@
+{
+  "name": "bookmark-breeze-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "pretypecheck": "tsr generate",
+    "typecheck": "tsc --noEmit",
+    "lint": "prettier --check .",
+    "screenshots": "scripts/update-screenshots.sh",
+    "indexnow": "node --experimental-strip-types --no-warnings scripts/indexnow.ts"
+  },
+  "dependencies": {
+    "@tanstack/react-router": "^1.170.45",
+    "@tanstack/react-start": "^1.169.3",
+    "@tanstack/router-plugin": "^1.168.47",
+    "nitro": "3.0.260903-beta",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/router-cli": "^1.167.45",
+    "@types/node": "^24.12.3",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "prettier": "^3.8.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.2",
+    "vite": "^8.1.3"
+  }
+}

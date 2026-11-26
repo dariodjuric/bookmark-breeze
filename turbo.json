@@ -1,0 +1,12 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "outputs": ["dist/**", ".output/**", ".vercel/output/**"]
+    },
+    "typecheck": {},
+    "test": {},
+    "lint": {},
+    "dev": { "cache": false, "persistent": true }
+  }
+}

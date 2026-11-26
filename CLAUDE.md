@@ -4,17 +4,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
+Run these at the repository root.
+
 ```bash
-pnpm dev      # Start Vite dev server with HMR
-pnpm build    # TypeScript check + Vite production build
-pnpm preview  # Preview production build
-pnpm test     # Run the unit tests with Vitest
-pnpm screenshots  # Save Chrome Web Store screenshots of demo mode in screenshots/
-pnpm lint     # Run ESLint
-pnpm format   # Format code with Prettier
+pnpm dev          # Start the extension Vite dev server with HMR
+pnpm dev:web      # Start the website dev server on port 3180
+pnpm build        # Build both apps with turbo
+pnpm build:extension  # Build only the extension
+pnpm test         # Run the unit tests with Vitest
+pnpm typecheck    # Type check both apps
+pnpm screenshots  # Save Chrome Web Store screenshots of demo mode in apps/extension/screenshots/
+pnpm lint         # ESLint for the extension, Prettier check for the website
+pnpm format       # Format code with Prettier
 ```
 
-## Architecture
+## Repository
+
+This is a pnpm and Turborepo monorepo:
+
+- `apps/extension` (package `bookmark-breeze-extension`): the Chrome extension.
+- `apps/web` (package `bookmark-breeze-web`): the website at https://bookmarkbreeze.amplify.hr. It is a TanStack Start site with Nitro and Tailwind CSS 4, deployed to the Vercel project `bookmark-breeze-web` (root directory `apps/web`). The page follows the "Bookmark Breeze site" design in Paper. Links and the support email are in `apps/web/src/site.ts`.
+
+## Extension architecture
+
+The paths in this section are relative to `apps/extension`.
 
 This is a Chrome Extension bookmark manager built with Vite, React 18, Tailwind CSS 4, and shadcn/ui components. Uses the `@crxjs/vite-plugin` for Chrome extension bundling.
 
@@ -47,8 +60,8 @@ Uses Tailwind CSS 4 with PostCSS. The `cn()` utility in `src/lib/utils.ts` combi
 
 - Uses pnpm as package manager
 - Path alias `@` maps to `./src`
-- Build output goes to `dist/` folder
-- Load unpacked extension from `dist/` in Chrome for testing
+- Extension build output goes to `apps/extension/dist/`
+- Load the unpacked extension from `apps/extension/dist/` in Chrome for testing
 - Demo mode: open `http://localhost:5173/?demo` with the dev server running. `src/demo/fake-chrome.ts` replaces the Chrome APIs with in-memory fakes that hold the sample data from `src/demo/demo-bookmarks.ts`. Use it for screenshots.
 
 ## Code Style

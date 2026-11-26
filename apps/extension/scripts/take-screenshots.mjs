@@ -1,5 +1,10 @@
 // Take the Chrome Web Store screenshots from demo mode and save them in the
 // "screenshots" folder. Run it with "pnpm screenshots".
+//
+// Options:
+//   --scale=2     Take the screenshots at 2x pixel density (2560x1600), for
+//                 sharp images on high-density screens. The website uses them.
+//   --out=folder  Save the screenshots in this folder instead.
 
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -8,7 +13,10 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = path.join(root, 'screenshots');
+const option = (name) =>
+  process.argv.find((arg) => arg.startsWith(`--${name}=`))?.split('=')[1];
+const outDir = path.resolve(option('out') ?? path.join(root, 'screenshots'));
+const deviceScaleFactor = Number(option('scale') ?? 1);
 const port = 5199;
 
 // The Chrome Web Store asks for screenshots of 1280x800 or 640x400.
@@ -33,7 +41,7 @@ try {
   browser = await chromium.launch();
   await mkdir(outDir, { recursive: true });
 
-  const page = await browser.newPage({ viewport });
+  const page = await browser.newPage({ viewport, deviceScaleFactor });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') {

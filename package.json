@@ -1,62 +1,23 @@
 {
   "name": "bookmark-breeze",
-  "version": "1.2.7",
   "private": true,
-  "type": "module",
+  "packageManager": "pnpm@11.9.0",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "lint": "eslint .",
+    "dev": "pnpm --filter bookmark-breeze-extension dev",
+    "dev:web": "pnpm --filter bookmark-breeze-web dev",
+    "build": "turbo build",
+    "build:extension": "turbo build --filter bookmark-breeze-extension",
+    "build:web": "turbo build --filter bookmark-breeze-web",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "lint": "turbo lint",
     "format": "prettier --write .",
-    "screenshots": "node scripts/take-screenshots.mjs",
-    "zip": "rm -rf dist package.zip && pnpm build && cd dist && zip -r ../package.zip ."
-  },
-  "dependencies": {
-    "@radix-ui/react-alert-dialog": "^1.1.15",
-    "@radix-ui/react-checkbox": "^1.3.3",
-    "@radix-ui/react-dialog": "^1.1.15",
-    "@radix-ui/react-dropdown-menu": "^2.1.16",
-    "@radix-ui/react-label": "^2.1.8",
-    "@radix-ui/react-popover": "^1.1.15",
-    "@radix-ui/react-progress": "^1.1.8",
-    "@radix-ui/react-separator": "^1.1.8",
-    "@radix-ui/react-slot": "^1.2.4",
-    "@radix-ui/react-switch": "^1.2.6",
-    "@radix-ui/react-tooltip": "^1.2.8",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "lucide-react": "^0.577.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "tailwind-merge": "^3.5.0",
-    "zustand": "^5.0.12"
+    "screenshots": "pnpm --filter bookmark-breeze-extension screenshots",
+    "zip": "pnpm --filter bookmark-breeze-extension zip",
+    "release": "apps/extension/make-release.sh"
   },
   "devDependencies": {
-    "@crxjs/vite-plugin": "^2.4.0",
-    "@eslint/js": "^10.0.1",
-    "@tailwindcss/postcss": "^4.2.1",
-    "@types/chrome": "^0.1.38",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
-    "eslint": "^10.0.3",
-    "eslint-plugin-react-hooks": "^7.0.1",
-    "playwright": "^1.64.1",
-    "postcss": "^8.5.8",
     "prettier": "^3.8.1",
-    "tailwindcss": "^4.2.1",
-    "tw-animate-css": "^1.4.0",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.57.1",
-    "vite": "^8.0.0",
-    "vitest": "^5.0.5"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
+    "turbo": "^2.5.5"
   }
 }

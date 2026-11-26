@@ -1,0 +1,151 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+}
+
+/* The tokens of the "Bookmark Breeze site" design in Paper. The extension
+   uses the same colors and fonts. */
+@theme {
+  --color-background: hsl(30 20% 98%);
+  --color-card: #ffffff;
+  --color-foreground: hsl(20 15% 15%);
+  --color-muted-foreground: hsl(20 10% 45%);
+  --color-body: #5b4e48;
+  --color-border: hsl(30 15% 90%);
+  --color-muted: hsl(30 15% 93%);
+  --color-dot: #d7d1cc;
+  --color-primary: hsl(24 85% 55%);
+  /* A bit darker than the primary color, for the "Add to Chrome" button. The
+     bold white text on it has a contrast of 3.2:1, the minimum for large text
+     is 3:1. On the primary color it is 2.8:1. */
+  --color-primary-strong: hsl(24 85% 50%);
+  --color-primary-foreground: #ffffff;
+  --color-accent: hsl(24 70% 94%);
+  --color-accent-foreground: hsl(24 85% 35%);
+
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+}
+
+/* The fonts are on this site, not on Google Fonts, so the browser does not
+   wait for a style sheet from another site before it shows the page. The
+   files are the Latin subsets of the variable fonts from Google Fonts. */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/dmsans-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/outfit-latin.woff2') format('woff2');
+}
+
+@layer base {
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+}
+
+/* The leaves that blow across the hero. See components/hero-leaves.tsx. Each
+   layer animates one property, so the motions add up. */
+
+/* The trip across the hero. The layer is as wide as the hero, so 100% is the
+   width of the hero. The leaf starts and ends out of view. */
+.leaf-drift {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  animation: leaf-drift var(--drift-time) linear var(--drift-delay) infinite;
+}
+
+@keyframes leaf-drift {
+  from {
+    translate: -200px 0;
+  }
+  to {
+    translate: calc(100% + 140px) 0;
+  }
+}
+
+/* The gusts. The leaf goes faster when the gust pushes it ahead, and slower
+   when the gust falls back. */
+.leaf-gust {
+  width: max-content;
+  animation: leaf-gust var(--gust-time) ease-in-out var(--gust-delay) infinite
+    alternate;
+}
+
+@keyframes leaf-gust {
+  from {
+    translate: calc(var(--gust) * -1) 0;
+  }
+  to {
+    translate: var(--gust) 0;
+  }
+}
+
+/* The rise and fall. The leaf tilts one way as it rises and the other way as
+   it falls, and slows down at the top and at the bottom. */
+.leaf-bob {
+  width: max-content;
+  animation: leaf-bob var(--bob-time) ease-in-out var(--bob-delay) infinite
+    alternate;
+}
+
+@keyframes leaf-bob {
+  from {
+    translate: 0 calc(var(--bob) * -1);
+    rotate: calc(var(--tilt) * -1);
+  }
+  to {
+    translate: 0 var(--bob);
+    rotate: var(--tilt);
+  }
+}
+
+/* The spin. With the tilt above, the spin speeds up and slows down. */
+.leaf-spin {
+  display: block;
+  max-width: none;
+  animation-name: leaf-spin;
+  animation-duration: var(--spin-time);
+  animation-timing-function: linear;
+  animation-delay: var(--spin-delay);
+  animation-iteration-count: infinite;
+  animation-direction: var(--spin-direction);
+}
+
+@keyframes leaf-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* On a phone the leaves are large next to the text, and they blow across the
+   description. Smaller and lighter leaves keep it easy to read. */
+@media (width < 40rem) {
+  .leaf-drift {
+    opacity: 0.75;
+  }
+
+  .leaf-gust {
+    scale: 0.75;
+  }
+}

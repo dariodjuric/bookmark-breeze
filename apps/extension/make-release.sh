@@ -7,6 +7,9 @@ if [[ ! "$1" =~ ^(major|minor|patch)$ ]]; then
   exit 1
 fi
 
+# Work in the extension folder, so the script runs from any folder.
+cd "$(dirname "$0")"
+
 # Ensure working directory is clean
 if [[ -n $(git status --porcelain) ]]; then
   echo "Error: Working directory is not clean. Commit or stash changes first."
@@ -52,4 +55,4 @@ echo ""
 echo "Release v$NEW_VERSION complete!"
 echo "Next steps:"
 echo "  1. git push && git push --tags"
-echo "  2. Upload package.zip to Chrome Web Store"
+echo "  2. Upload apps/extension/package.zip to Chrome Web Store"
