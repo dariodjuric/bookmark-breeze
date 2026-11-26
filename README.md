@@ -71,7 +71,9 @@ pnpm format       # Format code with Prettier
 
 ### Website
 
-Vercel deploys the website from the `bookmark-breeze-web` project, with the root directory set to `apps/web`. To deploy from your machine, run `vercel deploy --prod` at the repository root. The links and the support email address are in `apps/web/src/site.ts`. The carousel screenshots are WebP files in `apps/web/public/screenshots/`, at 640, 1280 and 2560 pixels wide. After `pnpm screenshots`, run `pnpm --filter bookmark-breeze-web screenshots` to make them again. It needs `cwebp` (`brew install webp`).
+Vercel deploys the website from the `bookmark-breeze-web` project, with the root directory set to `apps/web`. To deploy from your machine, run `vercel deploy --prod` at the repository root. The links and the support email address are in `apps/web/src/site.ts`. The carousel screenshots are WebP files in `apps/web/public/screenshots/`, cropped to the part the carousel shows, at 720, 1280 and 2560 pixels wide. After `pnpm screenshots`, run `pnpm --filter bookmark-breeze-web screenshots` to make them again. It needs `cwebp` (`brew install webp`).
+
+After a deploy that changes the content, run `pnpm --filter bookmark-breeze-web indexnow` to tell Bing and the other IndexNow search engines. Do not remove the verification files in `apps/web/public/` (`google*.html`, `BingSiteAuth.xml` and the IndexNow key file `196da0cc2c8f17aec07a6cdb6849d318.txt`) or the `msvalidate.01` meta tag, or Search Console, Bing Webmaster Tools and IndexNow stop working.
 
 ## Releasing
 
