@@ -4,3 +4,4 @@ export const CHROME_WEB_STORE_URL =
 export const SUPPORT_EMAIL = 'bookmarkbreeze@amplify.hr';
 export const AUTHOR_NAME = 'Dario Djuric';
 export const AUTHOR_URL = 'https://darios.blog';
+export const SOURCE_CODE_URL = 'https://github.com/dariodjuric/bookmark-breeze';

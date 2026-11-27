@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
 import AddToChrome from '../components/add-to-chrome';
 import HeroLeaves from '../components/hero-leaves';
@@ -7,6 +8,7 @@ import {
   AUTHOR_URL,
   CHROME_WEB_STORE_URL,
   SITE_URL,
+  SOURCE_CODE_URL,
   SUPPORT_EMAIL,
 } from '../site';
 
@@ -31,11 +33,26 @@ const FEATURES = [
   'Changes sync with Chrome right away.',
 ];
 
-const QUESTIONS = [
+// The answer is plain text for the structured data. The page shows the body
+// instead, when a question has one, so that the answer can have a link.
+const QUESTIONS: { question: string; answer: string; body?: ReactNode }[] = [
   {
     question: 'Is Bookmark Breeze free?',
     answer:
-      "Yes. It's free on the Chrome Web Store, with no account and no paid plan.",
+      "Yes. It's free on the Chrome Web Store, with no account and no paid plan. It's also open source under the MIT license, and the code is on GitHub.",
+    body: (
+      <>
+        Yes. It's free on the Chrome Web Store, with no account and no paid
+        plan. It's also open source under the MIT license, and the{' '}
+        <a
+          href={SOURCE_CODE_URL}
+          className="text-foreground underline decoration-1 underline-offset-2 hover:text-accent-foreground"
+        >
+          code is on GitHub
+        </a>
+        .
+      </>
+    ),
   },
   {
     question: 'How do I find duplicate bookmarks in Chrome?',
@@ -50,7 +67,12 @@ const QUESTIONS = [
   {
     question: 'Does it work with my existing Chrome bookmarks?',
     answer:
-      'Yes. It edits the same bookmarks you see in Chrome, and every change shows up in Chrome right away. Bookmark Breeze collects no data.',
+      'Yes. It edits the same bookmarks you see in Chrome, and every change shows up in Chrome right away.',
+  },
+  {
+    question: 'Does Bookmark Breeze collect my data?',
+    answer:
+      'No. There is no account, no analytics and no tracking, and your bookmarks stay in your browser. Bookmark Breeze asks for website access only when you start a broken link scan, because it must open each link to check it.',
   },
 ];
 
@@ -142,23 +164,6 @@ function Home() {
         </div>
       </header>
 
-      <div
-        aria-hidden="true"
-        className="flex w-full max-w-260 items-center gap-5 px-4 pb-14 sm:pb-18"
-      >
-        <span className="h-px flex-1 bg-linear-to-r from-[#e9e6e200] to-[#e1dbd6]" />
-        <span className="flex h-6 w-9 shrink-0 items-center justify-center">
-          <img
-            src="/leaves/leaf-2-60.webp"
-            alt=""
-            width={22}
-            height={33}
-            className="h-8.25 w-5.5 rotate-90"
-          />
-        </span>
-        <span className="h-px flex-1 bg-linear-to-r from-[#e1dbd6] to-[#e9e6e200]" />
-      </div>
-
       <ScreenshotCarousel />
 
       <main className="flex w-full max-w-168 flex-col px-4">
@@ -191,13 +196,15 @@ function Home() {
           <h2 className="pb-5 font-display text-3xl font-semibold tracking-[-0.02em] sm:text-4xl sm:leading-10.5">
             Questions
           </h2>
-          {QUESTIONS.map(({ question, answer }) => (
+          {QUESTIONS.map(({ question, answer, body }) => (
             <div
               key={question}
               className="flex flex-col gap-2 border-t border-border py-5.5"
             >
               <h3 className="text-lg leading-6.5 font-semibold">{question}</h3>
-              <p className="text-[17px] leading-6.75 text-body">{answer}</p>
+              <p className="text-[17px] leading-6.75 text-body">
+                {body ?? answer}
+              </p>
             </div>
           ))}
         </section>

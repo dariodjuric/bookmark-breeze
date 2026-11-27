@@ -36,9 +36,22 @@ const SLIDES = [
   },
 ];
 
+// How long each screenshot shows before the next one comes, in milliseconds.
+const AUTOPLAY_DELAY = 5000;
+
 export default function ScreenshotCarousel() {
+  const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
+  // The carousel goes to the next screenshot by itself until the visitor
+  // swipes, scrolls or clicks a dot. Then it stops, so that it does not move
+  // away from the screenshot that they chose.
+  const [autoplay, setAutoplay] = useState(true);
+  // It waits while the pointer or the focus is on the carousel, and while
+  // the carousel is out of view.
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [visible, setVisible] = useState(false);
 
   // The track scrolls by itself (swipe, trackpad, keyboard). The dot that
   // is on follows the scroll position.
@@ -60,6 +73,40 @@ export default function ScreenshotCarousel() {
     };
   }, []);
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setVisible(entry.isIntersecting)
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    // Visitors who ask for reduced motion choose the screenshots themselves.
+    if (
+      !autoplay ||
+      hovered ||
+      focused ||
+      !visible ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    // A new timer starts at each slide, so every slide shows for the full
+    // time. In a background tab, the browser slows the timer down.
+    const timer = setTimeout(
+      () => goTo((current + 1) % SLIDES.length),
+      AUTOPLAY_DELAY
+    );
+    return () => clearTimeout(timer);
+  }, [autoplay, hovered, focused, visible, current]);
+
+  function stopAutoplay() {
+    setAutoplay(false);
+  }
+
   function goTo(index: number) {
     const track = trackRef.current;
     if (!track) return;
@@ -70,6 +117,21 @@ export default function ScreenshotCarousel() {
 
   return (
     <section
+      ref={sectionRef}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(event) => {
+        // Only a keyboard focus pauses it. A click on a dot also gives the
+        // focus, but the click stops the carousel anyway.
+        if (event.target.matches(':focus-visible')) setFocused(true);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setFocused(false);
+        }
+      }}
       aria-roledescription="carousel"
       aria-label="Screenshots"
       className="flex w-full flex-col items-center gap-6 px-4 pb-20 sm:pb-30"
@@ -83,6 +145,13 @@ export default function ScreenshotCarousel() {
         <div
           ref={trackRef}
           tabIndex={0}
+          // A swipe, a trackpad scroll, a mouse wheel or a key press.
+          onPointerDown={stopAutoplay}
+          onWheel={(event) => {
+            // A vertical wheel scrolls the page, not the carousel.
+            if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stopAutoplay();
+          }}
+          onKeyDown={stopAutoplay}
           aria-label="Slides"
           className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
         >
@@ -120,7 +189,10 @@ export default function ScreenshotCarousel() {
               type="button"
               aria-label={`Screenshot ${index + 1}: ${item.lead}`}
               aria-current={index === current ? 'true' : undefined}
-              onClick={() => goTo(index)}
+              onClick={() => {
+                stopAutoplay();
+                goTo(index);
+              }}
               // A 24 by 24 pixel target around the small dot.
               className="group flex h-6 w-6 cursor-pointer items-center justify-center"
             >
@@ -129,7 +201,9 @@ export default function ScreenshotCarousel() {
           ))}
         </nav>
         <p
-          aria-live="polite"
+          // A screen reader reads the new caption when the visitor changes the
+          // screenshot, but not every few seconds while it changes by itself.
+          aria-live={autoplay ? 'off' : 'polite'}
           className="min-h-13 text-center text-[17px] leading-6.5 text-muted-foreground"
         >
           <span className="font-semibold text-foreground">{slide.lead}</span>{' '}
