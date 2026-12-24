@@ -64,6 +64,13 @@ Uses Tailwind CSS 4 with PostCSS. The `cn()` utility in `src/lib/utils.ts` combi
 - Load the unpacked extension from `apps/extension/dist/` in Chrome for testing
 - Demo mode: open `http://localhost:5173/?demo` with the dev server running. `src/demo/fake-chrome.ts` replaces the Chrome APIs with in-memory fakes that hold the sample data from `src/demo/demo-bookmarks.ts`. Use it for screenshots.
 
+## Tests
+
+- Test files are next to the code, as `*.test.ts`. They use Vitest.
+- For pure functions, add property-based tests with fast-check in addition to the example tests. Import `it` and `fc` from `@fast-check/vitest` and use `it.prop`.
+- `src/test/arbitraries.ts` has the shared generators: `bookmarkTree` (nested folders, duplicates, unique IDs) and `idLookup`.
+- fast-check is version 5. `fc.assert` always returns a promise, so use `it.prop` or `await` the call. Without `await`, the test ends before the property is checked.
+
 ## Code Style
 
 - Use default exports for React components, not named exports

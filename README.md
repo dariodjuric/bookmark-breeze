@@ -15,7 +15,7 @@ Run `pnpm install` one time at the root. The commands below run from the root.
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 22.12+
 - pnpm
 
 ### Setup
@@ -68,6 +68,12 @@ pnpm lint         # ESLint for the extension, Prettier check for the website
 pnpm screenshots  # Save Chrome Web Store screenshots with captions in apps/extension/screenshots/
 pnpm format       # Format code with Prettier
 ```
+
+### Tests
+
+The unit tests use Vitest. Some of them are property-based tests that use [fast-check](https://fast-check.dev/) through `@fast-check/vitest`. A property-based test gives a rule, for example "the filtered tree has no empty folders", and fast-check tries the rule with 100 random inputs. The generators for random bookmark trees are in `apps/extension/src/test/arbitraries.ts`.
+
+When a property fails, fast-check makes the input as small as possible and prints it with a seed and a path. To run the same input again, give them as the second argument: `it.prop([bookmarkTree], { seed, path })`. Then add the input as a usual example test, so that each run checks it.
 
 ### Website
 

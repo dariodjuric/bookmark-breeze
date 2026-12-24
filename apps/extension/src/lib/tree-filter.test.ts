@@ -1,6 +1,10 @@
+import { collectAllBookmarks } from '@/lib/link-checker';
 import { countBookmarksByIds, filterTreeByIds } from '@/lib/tree-filter';
+import { bookmarkTree, idLookup } from '@/test/arbitraries';
 import type { Bookmark, BookmarkOrFolder, Folder } from '@/types/bookmark';
-import { describe, expect, it } from 'vitest';
+import { isFolder } from '@/types/bookmark';
+import { it } from '@fast-check/vitest';
+import { describe, expect } from 'vitest';
 
 function bookmark(id: string): Bookmark {
   return { id, title: id, url: `https://${id}.com`, parentId: null };
@@ -8,6 +12,14 @@ function bookmark(id: string): Bookmark {
 
 function folder(id: string, children: BookmarkOrFolder[]): Folder {
   return { id, title: id, children, parentId: null };
+}
+
+function hasEmptyFolder(nodes: BookmarkOrFolder[]): boolean {
+  return nodes.some(
+    (node) =>
+      isFolder(node) &&
+      (node.children.length === 0 || hasEmptyFolder(node.children))
+  );
 }
 
 const tree: BookmarkOrFolder[] = [
@@ -45,6 +57,19 @@ describe('filterTreeByIds', () => {
 
     expect(result).toEqual([folder('bar', [bookmark('a')])]);
   });
+
+  it.prop([bookmarkTree, idLookup])(
+    'keeps all the matching bookmarks, in the same order, and no others',
+    (tree, ids) => {
+      expect(collectAllBookmarks(filterTreeByIds(tree, ids))).toEqual(
+        collectAllBookmarks(tree).filter((b) => ids.has(b.id))
+      );
+    }
+  );
+
+  it.prop([bookmarkTree, idLookup])('gives no empty folders', (tree, ids) => {
+    expect(hasEmptyFolder(filterTreeByIds(tree, ids))).toBe(false);
+  });
 });
 
 describe('countBookmarksByIds', () => {
@@ -59,4 +84,13 @@ describe('countBookmarksByIds', () => {
   it('does not count folders', () => {
     expect(countBookmarksByIds(tree, new Set(['bar', 'dev']))).toBe(0);
   });
+
+  it.prop([bookmarkTree, idLookup])(
+    'gives the number of bookmarks that filterTreeByIds keeps',
+    (tree, ids) => {
+      expect(countBookmarksByIds(tree, ids)).toBe(
+        collectAllBookmarks(filterTreeByIds(tree, ids)).length
+      );
+    }
+  );
 });

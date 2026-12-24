@@ -1,6 +1,10 @@
 import { getDuplicates, normalizeUrl } from '@/lib/duplicate-finder';
+import { collectAllBookmarks } from '@/lib/link-checker';
+import { filterTreeByIds } from '@/lib/tree-filter';
+import { bookmarkTree } from '@/test/arbitraries';
 import type { Bookmark, BookmarkOrFolder, Folder } from '@/types/bookmark';
-import { describe, expect, it } from 'vitest';
+import { fc, it } from '@fast-check/vitest';
+import { describe, expect } from 'vitest';
 
 function bookmark(id: string, url: string, dateAdded?: number): Bookmark {
   return { id, title: id, url, parentId: null, dateAdded };
@@ -9,6 +13,19 @@ function bookmark(id: string, url: string, dateAdded?: number): Bookmark {
 function folder(id: string, children: BookmarkOrFolder[]): Folder {
   return { id, title: id, children, parentId: null };
 }
+
+function keysOf(tree: BookmarkOrFolder[]): string[] {
+  return collectAllBookmarks(tree).map((b) => normalizeUrl(b.url));
+}
+
+// The parts of a web URL. The host has no port, because a port can have a
+// different meaning for http and https. The host does not start with "www.",
+// because normalizeUrl removes only one "www.".
+const urlParts = {
+  host: fc.webAuthority().filter((host) => !/^www\./i.test(host)),
+  path: fc.webPath(),
+  query: fc.webQueryParameters(),
+};
 
 describe('normalizeUrl', () => {
   it.each([
@@ -41,6 +58,43 @@ describe('normalizeUrl', () => {
       'chrome://settings/'
     );
   });
+
+  it.prop({
+    ...urlParts,
+    scheme: fc.constantFrom('http', 'https', 'HTTPS'),
+    www: fc.constantFrom('', 'www.', 'WWW.'),
+    upperCaseHost: fc.boolean(),
+    slashes: fc.constantFrom('', '/', '//'),
+    fragment: fc.webFragments(),
+  })(
+    'gives the same key for all forms of a URL that open the same page',
+    ({ host, path, query, scheme, www, upperCaseHost, slashes, fragment }) => {
+      const formHost = www + (upperCaseHost ? host.toUpperCase() : host);
+      const form = `${scheme}://${formHost}${path}${slashes}?${query}#${fragment}`;
+
+      expect(normalizeUrl(form)).toBe(
+        normalizeUrl(`https://${host}${path}?${query}`)
+      );
+    }
+  );
+
+  it.prop({ ...urlParts, ids: fc.uniqueArray(fc.nat(), { minLength: 2 }) })(
+    'gives a different key for each query',
+    ({ host, path, ids }) => {
+      const keys = ids.map((id) =>
+        normalizeUrl(`https://${host}${path}?id=${id}`)
+      );
+
+      expect(new Set(keys).size).toBe(ids.length);
+    }
+  );
+
+  it.prop([fc.string()])(
+    'accepts all text and ignores spaces around it',
+    (text) => {
+      expect(normalizeUrl(`  ${text}  `)).toBe(normalizeUrl(text));
+    }
+  );
 });
 
 describe('getDuplicates', () => {
@@ -142,4 +196,66 @@ describe('getDuplicates', () => {
     expect(getDuplicates(tree).extraCopies.size).toBe(0);
     expect(getDuplicates(changedTree).extraCopies.size).toBe(1);
   });
+
+  it.prop([bookmarkTree])(
+    'finds all bookmarks that have the same key as a different bookmark',
+    (tree) => {
+      const keys = keysOf(tree);
+      const expected = collectAllBookmarks(tree)
+        .filter((_, i) => keys.indexOf(keys[i]) !== keys.lastIndexOf(keys[i]))
+        .map((b) => b.id);
+
+      expect([...getDuplicates(tree).allIds].sort()).toEqual(expected.sort());
+    }
+  );
+
+  it.prop([bookmarkTree])(
+    'makes each duplicate an original or an extra copy, but not the two',
+    (tree) => {
+      const { allIds, originalIds, extraCopies } = getDuplicates(tree);
+
+      expect([...originalIds, ...extraCopies.keys()].sort()).toEqual(
+        [...allIds].sort()
+      );
+    }
+  );
+
+  it.prop([bookmarkTree])(
+    'gives each extra copy an original that has the same key and is not newer',
+    (tree) => {
+      const { extraCopies, originalIds } = getDuplicates(tree);
+      const bookmarks = collectAllBookmarks(tree);
+
+      for (const [id, { bookmark: original }] of extraCopies) {
+        const copy = bookmarks.find((b) => b.id === id)!;
+        const copyDate = copy.dateAdded ?? Infinity;
+        const originalDate = original.dateAdded ?? Infinity;
+
+        expect(originalIds).toContain(original.id);
+        expect(normalizeUrl(original.url)).toBe(normalizeUrl(copy.url));
+        expect(originalDate).toBeLessThanOrEqual(copyDate);
+        if (originalDate === copyDate) {
+          expect(bookmarks.indexOf(original)).toBeLessThan(
+            bookmarks.indexOf(copy)
+          );
+        }
+      }
+    }
+  );
+
+  it.prop([bookmarkTree])(
+    'keeps one copy of each URL when the user deletes all extra copies',
+    (tree) => {
+      const { extraCopies } = getDuplicates(tree);
+      const idsToKeep = collectAllBookmarks(tree)
+        .map((b) => b.id)
+        .filter((id) => !extraCopies.has(id));
+
+      const cleanTree = filterTreeByIds(tree, new Set(idsToKeep));
+
+      expect(keysOf(cleanTree).sort()).toEqual(
+        [...new Set(keysOf(tree))].sort()
+      );
+    }
+  );
 });

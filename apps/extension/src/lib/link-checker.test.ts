@@ -1,6 +1,7 @@
 import { collectAllBookmarks, scanBookmarks } from '@/lib/link-checker';
 import type { Bookmark, BookmarkOrFolder } from '@/types/bookmark';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fc, it } from '@fast-check/vitest';
+import { afterEach, describe, expect, vi } from 'vitest';
 
 function bookmark(id: string, url = `https://${id}.com`): Bookmark {
   return { id, title: id, url, parentId: null };
@@ -110,6 +111,40 @@ describe('scanBookmarks', () => {
       [7, 7],
     ]);
   });
+
+  it.prop([fc.array(fc.constantFrom(200, 404, 500), { maxLength: 17 })])(
+    'checks each link one time for all numbers of links',
+    async (statuses) => {
+      const bookmarks = statuses.map((_, i) => bookmark(`link${i}`));
+      const fetchMock = stubFetch(
+        Object.fromEntries(bookmarks.map((b, i) => [b.url, statuses[i]]))
+      );
+      const onProgress = vi.fn();
+      const onBrokenFound = vi.fn();
+
+      await scanBookmarks(bookmarks, {
+        onProgress,
+        onBrokenFound,
+        signal: new AbortController().signal,
+      });
+
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(
+        bookmarks.map((b) => b.url)
+      );
+      expect(onBrokenFound.mock.calls.map(([id]) => id).sort()).toEqual(
+        bookmarks
+          .filter((_, i) => statuses[i] === 404)
+          .map((b) => b.id)
+          .sort()
+      );
+      if (bookmarks.length > 0) {
+        expect(onProgress).toHaveBeenLastCalledWith(
+          bookmarks.length,
+          bookmarks.length
+        );
+      }
+    }
+  );
 
   it('sends no requests when the scan is cancelled before it starts', async () => {
     const fetchMock = stubFetch({ 'https://a.com': 404 });
