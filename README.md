@@ -53,7 +53,7 @@ Demo mode shows sample bookmarks from `apps/extension/src/demo/demo-bookmarks.ts
 
 Use a 1280x800 window, which is the size that the Chrome Web Store asks for.
 
-To take the store screenshots automatically, run `pnpm screenshots`. The script starts its own dev server on port 5199, opens demo mode in a headless browser and saves the images in `apps/extension/screenshots/`. You can keep `pnpm dev` running at the same time. Before the first run, download the browser with `pnpm --filter bookmark-breeze-extension exec playwright install --only-shell chromium`.
+To take the store screenshots automatically, run `pnpm screenshots`. The script starts its own dev server on port 5199, opens demo mode in a headless browser, adds a caption above each screenshot and saves the images in `apps/extension/screenshots/`. The captions and their order are in `apps/extension/scripts/store-screenshot.mjs`. You can keep `pnpm dev` running at the same time. Before the first run, download the browser with `pnpm --filter bookmark-breeze-extension exec playwright install --only-shell chromium`.
 
 ### Available Commands
 
@@ -65,13 +65,13 @@ pnpm build:extension  # Build only the extension
 pnpm test         # Run the unit tests
 pnpm typecheck    # Type check both apps
 pnpm lint         # ESLint for the extension, Prettier check for the website
-pnpm screenshots  # Save Chrome Web Store screenshots in apps/extension/screenshots/ (--scale=2 for 2x)
+pnpm screenshots  # Save Chrome Web Store screenshots with captions in apps/extension/screenshots/
 pnpm format       # Format code with Prettier
 ```
 
 ### Website
 
-Vercel deploys the website from the `bookmark-breeze-web` project, with the root directory set to `apps/web`. To deploy from your machine, run `vercel deploy --prod` at the repository root. The links and the support email address are in `apps/web/src/site.ts`. The carousel screenshots are WebP files in `apps/web/public/screenshots/`, cropped to the part the carousel shows, at 720, 1280 and 2560 pixels wide. After `pnpm screenshots`, run `pnpm --filter bookmark-breeze-web screenshots` to make them again. It needs `cwebp` (`brew install webp`).
+Vercel deploys the website from the `bookmark-breeze-web` project, with the root directory set to `apps/web`. To deploy from your machine, run `vercel deploy --prod` at the repository root. The links and the support email address are in `apps/web/src/site.ts`. The carousel screenshots are WebP files in `apps/web/public/screenshots/`, cropped to the part the carousel shows, at 720, 1280 and 2560 pixels wide. Run `pnpm --filter bookmark-breeze-web screenshots` to make them again. It takes its own screenshots, without the captions of the store screenshots. It needs `cwebp` (`brew install webp`).
 
 After a deploy that changes the content, run `pnpm --filter bookmark-breeze-web indexnow` to tell Bing and the other IndexNow search engines. Do not remove the verification files in `apps/web/public/` (`google*.html`, `BingSiteAuth.xml` and the IndexNow key file `196da0cc2c8f17aec07a6cdb6849d318.txt`) or the `msvalidate.01` meta tag, or Search Console, Bing Webmaster Tools and IndexNow stop working.
 

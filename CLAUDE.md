@@ -13,7 +13,7 @@ pnpm build        # Build both apps with turbo
 pnpm build:extension  # Build only the extension
 pnpm test         # Run the unit tests with Vitest
 pnpm typecheck    # Type check both apps
-pnpm screenshots  # Save Chrome Web Store screenshots of demo mode in apps/extension/screenshots/
+pnpm screenshots  # Save captioned Chrome Web Store screenshots of demo mode in apps/extension/screenshots/
 pnpm lint         # ESLint for the extension, Prettier check for the website
 pnpm format       # Format code with Prettier
 ```

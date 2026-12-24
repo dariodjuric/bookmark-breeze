@@ -1,22 +1,37 @@
 // Take the Chrome Web Store screenshots from demo mode and save them in the
-// "screenshots" folder. Run it with "pnpm screenshots".
+// "screenshots" folder. Run it with "pnpm screenshots". Each one has a caption
+// above the app. The captions are in store-screenshot.mjs.
 //
 // Options:
-//   --scale=2     Take the screenshots at 2x pixel density (2560x1600), for
-//                 sharp images on high-density screens. The website uses them.
+//   --raw         Save all the screenshots of the page without captions. The
+//                 website uses them. Needs --out.
+//   --scale=2     With --raw, take the screenshots at 2x pixel density
+//                 (2560x1600), for sharp images on high-density screens.
 //   --out=folder  Save the screenshots in this folder instead.
 
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { createServer } from 'vite';
+import {
+  APP_SCALE,
+  STORE_SCREENSHOTS,
+  storeScreenshotHtml,
+} from './store-screenshot.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const option = (name) =>
   process.argv.find((arg) => arg.startsWith(`--${name}=`))?.split('=')[1];
+const raw = process.argv.includes('--raw');
+if (raw && !option('out')) {
+  console.error('--raw needs --out, to not mix with the store screenshots.');
+  process.exit(1);
+}
 const outDir = path.resolve(option('out') ?? path.join(root, 'screenshots'));
-const deviceScaleFactor = Number(option('scale') ?? 1);
+// The store screenshots show the app a bit smaller. The browser draws it at that
+// size, because the small text is sharper than in an image made smaller later.
+const deviceScaleFactor = raw ? Number(option('scale') ?? 1) : APP_SCALE;
 const port = 5199;
 
 // The Chrome Web Store asks for screenshots of 1280x800 or 640x400.
@@ -34,6 +49,7 @@ const server = await createServer({
 });
 
 const errors = [];
+const captures = new Map();
 let browser;
 
 try {
@@ -58,7 +74,7 @@ try {
     await page.evaluate(
       'Promise.all(document.getAnimations().map((a) => a.finished))'
     );
-    await page.screenshot({ path: path.join(outDir, `${name}.png`) });
+    captures.set(name, await page.screenshot());
   };
 
   await page.goto(`http://localhost:${port}/?demo`);
@@ -76,11 +92,7 @@ try {
   await page.keyboard.press('Escape');
   await moveMouseAway();
 
-  // Take the screenshot when the scan is at approximately half.
   await page.getByRole('button', { name: 'Scan for broken links' }).click();
-  await page.getByText(/Scanning… 2\d\//).waitFor();
-  await save('2-scanning');
-
   await page.getByRole('button', { name: 'Review links' }).click();
   await page.getByText(/Showing \d+ links that need review/).waitFor();
   await moveMouseAway();
@@ -96,6 +108,24 @@ try {
     .hover();
   await page.getByRole('tooltip').first().waitFor();
   await save('4-duplicates');
+
+  if (raw) {
+    for (const [name, png] of captures) {
+      await writeFile(path.join(outDir, `${name}.png`), png);
+    }
+  } else {
+    const storePage = await browser.newPage({ viewport });
+    for (const { name, capture, title, text } of STORE_SCREENSHOTS) {
+      const html = await storeScreenshotHtml({
+        title,
+        text,
+        png: captures.get(capture),
+      });
+      await storePage.setContent(html);
+      await storePage.evaluate('document.fonts.ready');
+      await storePage.screenshot({ path: path.join(outDir, `${name}.png`) });
+    }
+  }
 } finally {
   await browser?.close();
   await server.close();

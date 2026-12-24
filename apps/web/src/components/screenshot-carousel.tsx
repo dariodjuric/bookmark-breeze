@@ -17,12 +17,6 @@ const SLIDES = [
     alt: 'Bookmark Breeze marks each bookmark as "Original" or "Duplicate" and offers to delete the extra copies.',
   },
   {
-    name: '2-scanning',
-    lead: 'Watch the scan.',
-    text: 'Broken links show up in the tree while the scan checks the rest.',
-    alt: 'A scan in progress at 20 of 41 bookmarks, with 3 broken links found so far.',
-  },
-  {
     name: '5-move-to-folder',
     lead: 'Move in one click.',
     text: 'Pick a folder from a list you can search, and the bookmark moves there.',
