@@ -167,6 +167,41 @@ describe('scanBookmarks', () => {
     expect(onBrokenFound).not.toHaveBeenCalled();
   });
 
+  it.each([
+    'https://chromewebstore.google.com/detail/some-extension/abc',
+    'https://chrome.google.com/webstore/devconsole/abc',
+    'https://chrome.google.com/webstore',
+  ])('does not check or mark the Chrome Web Store page %s', async (url) => {
+    const fetchMock = stubFetch({});
+    const onBrokenFound = vi.fn();
+
+    await scanBookmarks([bookmark('store', url)], {
+      onProgress: vi.fn(),
+      onBrokenFound,
+      signal: new AbortController().signal,
+    });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(onBrokenFound).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'https://chrome.google.com/other',
+    'https://www.google.com/webstore',
+    'https://chromewebstore.google.com.example.com/',
+  ])('checks %s, which is not in the Chrome Web Store', async (url) => {
+    stubFetch({ [url]: 404 });
+    const onBrokenFound = vi.fn();
+
+    await scanBookmarks([bookmark('page', url)], {
+      onProgress: vi.fn(),
+      onBrokenFound,
+      signal: new AbortController().signal,
+    });
+
+    expect(onBrokenFound.mock.calls).toEqual([['page']]);
+  });
+
   it('reports the progress after each batch of five links', async () => {
     const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
     stubFetch(Object.fromEntries(ids.map((id) => [`https://${id}.com`, 200])));

@@ -17,10 +17,22 @@ export function collectAllBookmarks(tree: BookmarkOrFolder[]): Bookmark[] {
   return result;
 }
 
+// Chrome does not let extensions read the Chrome Web Store, even with access to
+// all sites. The request always fails, and that says nothing about the link.
+function isWebStoreUrl({ hostname, pathname }: URL): boolean {
+  return (
+    hostname === 'chromewebstore.google.com' ||
+    (hostname === 'chrome.google.com' && pathname.startsWith('/webstore'))
+  );
+}
+
 function isCheckableUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      !isWebStoreUrl(parsed)
+    );
   } catch {
     return false;
   }
