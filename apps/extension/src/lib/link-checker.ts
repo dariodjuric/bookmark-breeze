@@ -26,7 +26,22 @@ function isCheckableUrl(url: string): boolean {
   }
 }
 
-async function checkLink(url: string, signal?: AbortSignal): Promise<boolean> {
+// The site refuses the request, but the page can still exist: login needed
+// (401), payment needed (402), blocked (403) or too many requests (429). Many
+// sites give these to automated requests and open correctly in a tab.
+const REFUSED_STATUSES = [401, 402, 403, 429];
+
+function isBrokenStatus(status: number): boolean {
+  return status >= 400 && !REFUSED_STATUSES.includes(status);
+}
+
+// A link is broken when the site responds with an error status, for example 404
+// (not found), or gives no response, because of a network error (for example,
+// the domain does not exist) or a timeout.
+async function isBrokenLink(
+  url: string,
+  signal: AbortSignal
+): Promise<boolean> {
   if (!isCheckableUrl(url)) {
     return false;
   }
@@ -35,9 +50,7 @@ async function checkLink(url: string, signal?: AbortSignal): Promise<boolean> {
   const timer = setTimeout(() => controller.abort(), 8000);
   // Merge the per-request timeout signal with the caller's cancellation signal
   // so the fetch aborts if either the timeout fires or the scan is cancelled.
-  const combinedSignal = signal
-    ? AbortSignal.any([controller.signal, signal])
-    : controller.signal;
+  const combinedSignal = AbortSignal.any([controller.signal, signal]);
 
   try {
     const response = await fetch(url, {
@@ -45,9 +58,9 @@ async function checkLink(url: string, signal?: AbortSignal): Promise<boolean> {
       signal: combinedSignal,
       redirect: 'follow',
     });
-    return response.status === 404;
+    return isBrokenStatus(response.status);
   } catch {
-    return false;
+    return true;
   } finally {
     clearTimeout(timer);
   }
@@ -78,7 +91,9 @@ export async function scanBookmarks(
         if (signal.aborted) {
           return;
         }
-        const isBroken = await checkLink(bookmark.url, signal);
+        const isBroken = await isBrokenLink(bookmark.url, signal);
+        // A cancelled scan also makes the request fail. That says nothing
+        // about the link.
         if (isBroken && !signal.aborted) {
           onBrokenFound(bookmark.id);
         }

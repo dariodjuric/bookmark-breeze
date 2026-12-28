@@ -7,9 +7,9 @@ function bookmark(id: string, url = `https://${id}.com`): Bookmark {
   return { id, title: id, url, parentId: null };
 }
 
-// Each URL gets the status in the list. A URL that is not in the list makes
-// fetch fail, the same as a network error.
-function stubFetch(statusByUrl: Record<string, number>) {
+// Each URL gets the status in the list. A URL that has no status makes fetch
+// fail, the same as a network error.
+function stubFetch(statusByUrl: Record<string, number | undefined>) {
   const fetchMock = vi.fn(async (url: string) => {
     const status = statusByUrl[url];
     if (status === undefined) {
@@ -21,7 +21,20 @@ function stubFetch(statusByUrl: Record<string, number>) {
   return fetchMock;
 }
 
+// The site never responds. The request ends only when the signal aborts it.
+function stubHangingFetch() {
+  const fetchMock = vi.fn(
+    (_url: string, { signal }: { signal: AbortSignal }) =>
+      new Promise<Response>((_resolve, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason));
+      })
+  );
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -50,46 +63,108 @@ describe('collectAllBookmarks', () => {
 });
 
 describe('scanBookmarks', () => {
-  it('marks only the links that give a 404 status as broken', async () => {
+  it('marks the links that give an error status as broken', async () => {
     stubFetch({
       'https://ok.com': 200,
-      'https://gone.com': 404,
+      'https://missing.com': 404,
+      'https://gone.com': 410,
       'https://error.com': 500,
     });
     const onBrokenFound = vi.fn();
 
-    await scanBookmarks([bookmark('ok'), bookmark('gone'), bookmark('error')], {
-      onProgress: vi.fn(),
-      onBrokenFound,
-      signal: new AbortController().signal,
-    });
+    const ids = ['ok', 'missing', 'gone', 'error'];
+    await scanBookmarks(
+      ids.map((id) => bookmark(id)),
+      {
+        onProgress: vi.fn(),
+        onBrokenFound,
+        signal: new AbortController().signal,
+      }
+    );
 
-    expect(onBrokenFound.mock.calls).toEqual([['gone']]);
+    expect(onBrokenFound.mock.calls).toEqual([
+      ['missing'],
+      ['gone'],
+      ['error'],
+    ]);
   });
 
-  it('does not mark a link as broken when the request fails', async () => {
+  it.each([401, 402, 403, 429])(
+    'does not mark a link when the site refuses the request with a %i status',
+    async (status) => {
+      stubFetch({ 'https://refused.com': status });
+      const onBrokenFound = vi.fn();
+
+      await scanBookmarks([bookmark('refused')], {
+        onProgress: vi.fn(),
+        onBrokenFound,
+        signal: new AbortController().signal,
+      });
+
+      expect(onBrokenFound).not.toHaveBeenCalled();
+    }
+  );
+
+  it('marks a link as broken when the request fails', async () => {
     stubFetch({});
     const onBrokenFound = vi.fn();
 
-    await scanBookmarks([bookmark('offline')], {
+    await scanBookmarks([bookmark('dead')], {
       onProgress: vi.fn(),
       onBrokenFound,
       signal: new AbortController().signal,
     });
+
+    expect(onBrokenFound.mock.calls).toEqual([['dead']]);
+  });
+
+  it('marks a link as broken when the site does not respond in 8 seconds', async () => {
+    vi.useFakeTimers();
+    stubHangingFetch();
+    const onBrokenFound = vi.fn();
+
+    const scan = scanBookmarks([bookmark('slow')], {
+      onProgress: vi.fn(),
+      onBrokenFound,
+      signal: new AbortController().signal,
+    });
+    await vi.advanceTimersByTimeAsync(7999);
+    expect(onBrokenFound).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await scan;
+
+    expect(onBrokenFound.mock.calls).toEqual([['slow']]);
+  });
+
+  it('does not mark the links that it checks when the user cancels the scan', async () => {
+    const fetchMock = stubHangingFetch();
+    const controller = new AbortController();
+    const onBrokenFound = vi.fn();
+
+    const scan = scanBookmarks([bookmark('a'), bookmark('b')], {
+      onProgress: vi.fn(),
+      onBrokenFound,
+      signal: controller.signal,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    controller.abort();
+    await scan;
 
     expect(onBrokenFound).not.toHaveBeenCalled();
   });
 
-  it('does not send a request for a URL that is not http or https', async () => {
+  it('does not check or mark a URL that is not http or https', async () => {
     const fetchMock = stubFetch({});
+    const onBrokenFound = vi.fn();
 
     await scanBookmarks([bookmark('settings', 'chrome://settings')], {
       onProgress: vi.fn(),
-      onBrokenFound: vi.fn(),
+      onBrokenFound,
       signal: new AbortController().signal,
     });
 
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(onBrokenFound).not.toHaveBeenCalled();
   });
 
   it('reports the progress after each batch of five links', async () => {
@@ -112,12 +187,19 @@ describe('scanBookmarks', () => {
     ]);
   });
 
-  it.prop([fc.array(fc.constantFrom(200, 404, 500), { maxLength: 17 })])(
-    'checks each link one time for all numbers of links',
+  // null: the request fails.
+  it.prop([
+    fc.array(fc.constantFrom(200, 399, 400, 403, 404, 599, null), {
+      maxLength: 17,
+    }),
+  ])(
+    'checks each link one time and marks only the broken ones',
     async (statuses) => {
       const bookmarks = statuses.map((_, i) => bookmark(`link${i}`));
       const fetchMock = stubFetch(
-        Object.fromEntries(bookmarks.map((b, i) => [b.url, statuses[i]]))
+        Object.fromEntries(
+          bookmarks.map((b, i) => [b.url, statuses[i] ?? undefined])
+        )
       );
       const onProgress = vi.fn();
       const onBrokenFound = vi.fn();
@@ -133,7 +215,7 @@ describe('scanBookmarks', () => {
       );
       expect(onBrokenFound.mock.calls.map(([id]) => id).sort()).toEqual(
         bookmarks
-          .filter((_, i) => statuses[i] === 404)
+          .filter((_, i) => ![200, 399, 403].includes(statuses[i] ?? 0))
           .map((b) => b.id)
           .sort()
       );

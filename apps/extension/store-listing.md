@@ -20,14 +20,14 @@ These come from `manifest.json` (`name` and `description`).
 ## Description
 
 ```text
-Bookmark Breeze is a fast bookmark cleaner for Chrome. It finds broken links (404 pages) and duplicate bookmarks, and it helps you remove them. It also lets you edit, move, add and delete bookmarks much faster than the built-in Chrome bookmark manager.
+Bookmark Breeze is a fast bookmark cleaner for Chrome. It finds broken links (404 pages, other errors and sites that no longer load) and duplicate bookmarks, and it helps you remove them. It also lets you edit, move, add and delete bookmarks much faster than the built-in Chrome bookmark manager.
 
 If your bookmarks are full of dead links, copies of the same page and folders you never open, Breeze cleans them up in minutes.
 
 FIND BROKEN BOOKMARKS
 
 - Scan your whole bookmark library in one step
-- See only the bookmarks that return a 404 "page not found" error, in their folders
+- See only the bookmarks that return an error, such as 404 "page not found", or that do not load, in their folders
 - Delete a dead link, or fix it: change the URL in place
 
 REMOVE DUPLICATE BOOKMARKS
@@ -63,7 +63,7 @@ WHO IT IS FOR
 FAQ
 
 How do I find broken bookmarks in Chrome?
-Open Bookmark Breeze, start a scan and give website access when Chrome asks. Breeze tests each link and shows only the bookmarks that return a 404 error.
+Open Bookmark Breeze, start a scan and give website access when Chrome asks. Breeze tests each link and shows only the bookmarks that return an error, such as 404, or that do not load.
 
 How do I remove duplicate bookmarks?
 Open Bookmark Breeze and click "Review duplicates". Breeze shows each copy next to the original. Click "Delete all" to keep one copy of each link.
