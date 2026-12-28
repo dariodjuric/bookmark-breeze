@@ -13,9 +13,10 @@ interface DuplicateGroup {
 }
 
 // Make a key that is the same for URLs that open the same page. The key
-// ignores the scheme (http or https), "www.", the letter case of the host,
-// a slash at the end of the path and the #fragment. The key keeps the query,
-// because a different query often opens a different page.
+// ignores the scheme (http or https), "www.", the letter case of the host and
+// a slash at the end of the path. The key keeps the query and the #fragment,
+// because a different query or fragment can open a different page. For example,
+// the Azure portal and Gmail put the address of the page in the fragment.
 export function normalizeUrl(url: string): string {
   let parsed: URL;
   try {
@@ -25,13 +26,12 @@ export function normalizeUrl(url: string): string {
   }
 
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    parsed.hash = '';
     return parsed.href;
   }
 
   const host = parsed.host.replace(/^www\./, '');
   const path = parsed.pathname.replace(/\/+$/, '');
-  return `${host}${path}${parsed.search}`;
+  return `${host}${path}${parsed.search}${parsed.hash}`;
 }
 
 // Find the URLs that are bookmarked more than one time. The groups and the

@@ -33,7 +33,7 @@ describe('normalizeUrl', () => {
     ['https://www.react.dev/learn', 'https://react.dev/learn'],
     ['https://React.dev/learn', 'https://react.dev/learn'],
     ['https://react.dev/learn/', 'https://react.dev/learn'],
-    ['https://react.dev/learn#hooks', 'https://react.dev/learn'],
+    ['https://react.dev/learn/#hooks', 'http://www.react.dev/learn#hooks'],
     ['https://react.dev/', 'https://react.dev'],
     ['https://react.dev:443/learn', 'https://react.dev/learn'],
   ])('gives the same key for %s and %s', (a, b) => {
@@ -45,6 +45,12 @@ describe('normalizeUrl', () => {
     ['https://example.com/a', 'https://example.com/b'],
     ['https://example.com:8080/', 'https://example.com/'],
     ['https://docs.example.com/', 'https://example.com/'],
+    ['https://react.dev/learn#hooks', 'https://react.dev/learn'],
+    [
+      'https://portal.azure.com/#@example.onmicrosoft.com/resource/a',
+      'https://portal.azure.com/#view/Microsoft_AAD_IAM/b',
+    ],
+    ['chrome://settings/#search', 'chrome://settings/'],
   ])('gives different keys for %s and %s', (a, b) => {
     expect(normalizeUrl(a)).not.toBe(normalizeUrl(b));
   });
@@ -53,9 +59,9 @@ describe('normalizeUrl', () => {
     expect(normalizeUrl(' not a url ')).toBe('not a url');
   });
 
-  it('removes only the fragment from a URL that is not http or https', () => {
+  it('does not change a URL that is not http or https', () => {
     expect(normalizeUrl('chrome://settings/#search')).toBe(
-      'chrome://settings/'
+      'chrome://settings/#search'
     );
   });
 
@@ -73,7 +79,7 @@ describe('normalizeUrl', () => {
       const form = `${scheme}://${formHost}${path}${slashes}?${query}#${fragment}`;
 
       expect(normalizeUrl(form)).toBe(
-        normalizeUrl(`https://${host}${path}?${query}`)
+        normalizeUrl(`https://${host}${path}?${query}#${fragment}`)
       );
     }
   );
@@ -83,6 +89,17 @@ describe('normalizeUrl', () => {
     ({ host, path, ids }) => {
       const keys = ids.map((id) =>
         normalizeUrl(`https://${host}${path}?id=${id}`)
+      );
+
+      expect(new Set(keys).size).toBe(ids.length);
+    }
+  );
+
+  it.prop({ ...urlParts, ids: fc.uniqueArray(fc.nat(), { minLength: 2 }) })(
+    'gives a different key for each fragment',
+    ({ host, path, query, ids }) => {
+      const keys = ids.map((id) =>
+        normalizeUrl(`https://${host}${path}?${query}#/page/${id}`)
       );
 
       expect(new Set(keys).size).toBe(ids.length);

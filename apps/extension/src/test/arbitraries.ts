@@ -18,6 +18,7 @@ const bookmarkUrl = fc.constantFrom(
   'https://a.com',
   'http://www.a.com/',
   'https://a.com/#top',
+  'http://a.com#top',
   'https://a.com/?id=1',
   'https://b.com',
   'https://b.com/docs/',
