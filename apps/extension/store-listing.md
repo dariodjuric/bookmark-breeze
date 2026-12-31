@@ -22,7 +22,7 @@ These come from `manifest.json` (`name` and `description`).
 ```text
 Bookmark Breeze is a fast bookmark manager and cleaner for Chrome. It finds broken links (404 pages, other errors and sites that no longer load) and duplicate bookmarks, and it helps you remove them. It also lets you edit, move, add and delete bookmarks much faster than the built-in Chrome bookmark manager.
 
-If your bookmarks are full of dead links, copies of the same page and folders you never open, Breeze cleans them up in minutes.
+If your bookmarks are full of dead links, copies of the same page and folders you never open, Bookmark Breeze helps you clean them up in minutes.
 
 FIND BROKEN BOOKMARKS
 
@@ -73,9 +73,4 @@ No. Breeze changes a bookmark only when you edit, move, add or delete it. It alw
 
 Is it free?
 Yes.
-
-WEBSITE AND SUPPORT
-
-Website: https://bookmarkbreeze.amplify.hr
-Questions, bugs or ideas: bookmarkbreeze@amplify.hr
 ```
