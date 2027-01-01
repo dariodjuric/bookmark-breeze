@@ -23,7 +23,7 @@ pnpm format       # Format code with Prettier
 This is a pnpm and Turborepo monorepo:
 
 - `apps/extension` (package `bookmark-breeze-extension`): the Chrome extension.
-- `apps/web` (package `bookmark-breeze-web`): the website at https://bookmarkbreeze.amplify.hr. It is a TanStack Start site with Nitro and Tailwind CSS 4, deployed to the Vercel project `bookmark-breeze-web` (root directory `apps/web`). The page follows the "Bookmark Breeze site" design in Paper. Links and the support email are in `apps/web/src/site.ts`.
+- `apps/web` (package `bookmark-breeze-web`): the website at https://bookmarkbreeze.amplify.hr. It is a TanStack Start site with Tailwind CSS 4, deployed to the Cloudflare Worker `bookmark-breeze-web` (`apps/web/wrangler.jsonc`). The page follows the "Bookmark Breeze site" design in Paper. Links and the support email are in `apps/web/src/site.ts`.
 
 ## Extension architecture
 

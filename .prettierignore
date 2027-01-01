@@ -4,6 +4,7 @@ node_modules
 .nitro
 .tanstack
 .vercel
+.wrangler
 .turbo
 routeTree.gen.ts
 pnpm-lock.yaml
