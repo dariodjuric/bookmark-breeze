@@ -1,0 +1,17 @@
+# How long browsers and the CDN keep the files in public/. The names of these
+# files do not change when their content changes, so they are not kept
+# forever, except the fonts. Give a font file a new name when you change it.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/screenshots/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/leaves/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/app-icon.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

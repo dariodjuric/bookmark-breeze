@@ -7,7 +7,7 @@ A Chrome extension bookmark manager built with React, Vite, and Tailwind CSS.
 This is a pnpm and Turborepo monorepo with two apps:
 
 - `apps/extension`: the Chrome extension.
-- `apps/web`: the website at https://bookmarkbreeze.amplify.hr, a TanStack Start site on Vercel.
+- `apps/web`: the website at https://bookmarkbreeze.amplify.hr, a TanStack Start site on Cloudflare Workers.
 
 Run `pnpm install` one time at the root. The commands below run from the root.
 
@@ -77,7 +77,7 @@ When a property fails, fast-check makes the input as small as possible and print
 
 ### Website
 
-Vercel deploys the website from the `bookmark-breeze-web` project, with the root directory set to `apps/web`. To deploy from your machine, run `vercel deploy --prod` at the repository root. The links and the support email address are in `apps/web/src/site.ts`. The carousel screenshots are WebP files in `apps/web/public/screenshots/`, cropped to the part the carousel shows, at 720, 1280 and 2560 pixels wide. Run `pnpm --filter bookmark-breeze-web screenshots` to make them again. It takes its own screenshots, without the captions of the store screenshots. It needs `cwebp` (`brew install webp`).
+Cloudflare Workers hosts the website, as the Worker `bookmark-breeze-web` (see `apps/web/wrangler.jsonc`). To deploy from your machine, run `pnpm --filter bookmark-breeze-web run deploy` at the repository root. You need Node 24. The cache headers are in `apps/web/public/_headers`. The links and the support email address are in `apps/web/src/site.ts`. The carousel screenshots are WebP files in `apps/web/public/screenshots/`, cropped to the part the carousel shows, at 720, 1280 and 2560 pixels wide. Run `pnpm --filter bookmark-breeze-web screenshots` to make them again. It takes its own screenshots, without the captions of the store screenshots. It needs `cwebp` (`brew install webp`).
 
 After a deploy that changes the content, run `pnpm --filter bookmark-breeze-web indexnow` to tell Bing and the other IndexNow search engines. Do not remove the verification files in `apps/web/public/` (`google*.html`, `BingSiteAuth.xml` and the IndexNow key file `196da0cc2c8f17aec07a6cdb6849d318.txt`) or the `msvalidate.01` meta tag, or Search Console, Bing Webmaster Tools and IndexNow stop working.
 

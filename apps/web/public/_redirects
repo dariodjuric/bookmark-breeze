@@ -1,0 +1,3 @@
+# Google Search Console reads this exact URL to prove that we own the site.
+# Without this line, Cloudflare redirects it to the same path without ".html".
+/google2e276c5ab6effb2e.html /google2e276c5ab6effb2e 200

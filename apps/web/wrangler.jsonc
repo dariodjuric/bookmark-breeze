@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bookmark-breeze-web",
+  "account_id": "4ff68bc1befca3c4c54f16c1343c5149",
+  "main": "@tanstack/react-start/server-entry",
+  "compatibility_date": "2026-12-17",
+  // The DNS record for this host must stay "Proxied" in the Cloudflare
+  // dashboard. If it is not, requests do not reach this Worker.
+  "routes": [
+    { "pattern": "bookmarkbreeze.amplify.hr/*", "zone_name": "amplify.hr" },
+  ],
+  // Keep the *.workers.dev address on. Wrangler turns it off when a site has
+  // its own domain, unless this is set.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+}
